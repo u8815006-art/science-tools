@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>春分、夏至、秋分、冬至｜地球公轉與陽光直射互動模擬</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f0f6fc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    .space-canvas-wrap {
+      background: radial-gradient(ellipse at center, #132240 0%, #091124 70%, #050914 100%);
+    }
+
+    .closeup-canvas-wrap {
+      background: radial-gradient(ellipse at 30% 50%, #152547 0%, #0b152b 75%, #070d1c 100%);
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #34d399 0%, #f59e0b 25%, #fb923c 50%, #60a5fa 75%, #34d399 100%);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #2563eb;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #2563eb;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+
+    .season-btn {
+      transition: all 0.18s ease;
+    }
+
+    .season-btn.active {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-sky-700 via-blue-700 to-indigo-800 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-xl shadow-inner" aria-hidden="true">
+          🌍
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">春分、夏至、秋分、冬至</h1>
+          <p class="text-xs sm:text-sm text-sky-100">地球公轉、陽光直射與晝夜長短互動模擬</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2" aria-label="主要功能切換">
+        <a href="../index.html" class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-white/10 hover:bg-white/25 text-sky-100 hover:text-white border border-white/20 transition">
+          🏠 回教具首頁
+        </a>
+        <button id="tabSimBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-white text-blue-800 shadow-sm transition">
+          互動模擬
+        </button>
+        <button id="tabKnowledgeBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-white/15 hover:bg-white/25 text-white transition">
+          知識庫
+        </button>
+        <button id="tabQuizBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-white/15 hover:bg-white/25 text-white transition">
+          隨堂挑戰
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4">
+    <!-- TAB 1: Interactive Simulation -->
+    <section id="simView" class="space-y-4">
+      <!-- Top Control Bar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Play / Speed Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="playPauseBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
+              <span id="playPauseIcon">▶</span>
+              <span id="playPauseText">開始公轉</span>
+            </button>
+
+            <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-semibold">
+              <button type="button" data-speed="0.4" class="speed-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900">慢</button>
+              <button type="button" data-speed="1" class="speed-btn px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm">中</button>
+              <button type="button" data-speed="2.2" class="speed-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900">快</button>
+            </div>
+          </div>
+
+          <!-- Four Solar Terms Quick Jump -->
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button type="button" data-angle="0" class="season-btn px-3 py-1.5 rounded-xl text-sm font-bold border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100">
+              🌸 春分
+            </button>
+            <button type="button" data-angle="90" class="season-btn px-3 py-1.5 rounded-xl text-sm font-bold border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100">
+              ☀️ 夏至
+            </button>
+            <button type="button" data-angle="180" class="season-btn px-3 py-1.5 rounded-xl text-sm font-bold border border-orange-200 bg-orange-50 text-orange-800 hover:bg-orange-100">
+              🍁 秋分
+            </button>
+            <button type="button" data-angle="270" class="season-btn px-3 py-1.5 rounded-xl text-sm font-bold border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100">
+              ❄️ 冬至
+            </button>
+          </div>
+        </div>
+
+        <!-- Orbit Date Slider -->
+        <div class="mt-3 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+            <span class="font-semibold text-slate-600">公轉軌道位置（可拖曳軌道上的地球或滑桿）</span>
+            <span id="dateReadout" class="font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">6月21日｜夏至</span>
+          </div>
+          <input id="orbitSlider" type="range" min="0" max="360" step="0.5" value="90" class="w-full" aria-label="地球公轉角度" />
+          <div class="flex justify-between text-[11px] font-medium text-slate-500 mt-1 px-0.5">
+            <span>春分 (3/21)</span>
+            <span>夏至 (6/21)</span>
+            <span>秋分 (9/23)</span>
+            <span>冬至 (12/22)</span>
+            <span>春分 (3/21)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Interactive Canvases -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Orbital View (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <h2 class="font-bold text-slate-800 text-sm sm:text-base">地球公轉軌道視角</h2>
+            </div>
+            <span class="text-xs text-slate-500">點擊節氣或直接拖曳地球</span>
+          </div>
+          <div id="orbitContainer" class="space-canvas-wrap relative w-full h-[320px] sm:h-[380px]">
+            <canvas id="orbitCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+          </div>
+          <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
+            <span>說明：本圖為太陽和地球相對位置示意圖，非實際等比例之距離及大小。</span>
+            <span id="tiltStatusBadge" class="font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">地軸傾斜 23.5°</span>
+          </div>
+        </div>
+
+        <!-- Right: Close-up Sunlight & Observer View (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              <h2 class="font-bold text-slate-800 text-sm sm:text-base">陽光直射與觀測者關係</h2>
+            </div>
+            <span id="subsolarBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">直射北回歸線</span>
+          </div>
+          <div id="closeupContainer" class="closeup-canvas-wrap relative w-full h-[260px] sm:h-[290px]">
+            <canvas id="closeupCanvas" class="w-full h-full"></canvas>
+          </div>
+          <!-- Observer Noon Sun & Shadow Mini Panel -->
+          <div class="p-3 sm:p-4 bg-white border-t border-slate-200 flex-1 flex flex-col justify-between gap-3">
+            <!-- Day / Night Bar -->
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold mb-1">
+                <span class="text-amber-600">☀️ 白晝 <span id="dayHoursText">13小時27分</span></span>
+                <span class="text-indigo-700">🌙 黑夜 <span id="nightHoursText">10小時33分</span></span>
+              </div>
+              <div class="w-full h-4 rounded-full overflow-hidden flex bg-slate-200 shadow-inner">
+                <div id="dayBar" class="h-full bg-gradient-to-r from-amber-300 to-amber-500 transition-all duration-150" style="width: 56%"></div>
+                <div id="nightBar" class="h-full bg-gradient-to-r from-indigo-700 to-slate-900 transition-all duration-150" style="width: 44%"></div>
+              </div>
+            </div>
+
+            <!-- Live Metrics Grid -->
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl bg-rose-50 border border-rose-100 p-2">
+                <div class="text-[11px] text-slate-500 font-medium">陽光直射緯度</div>
+                <div id="declinationText" class="text-sm sm:text-base font-extrabold text-rose-700 mt-0.5">23.5°N</div>
+              </div>
+              <div class="rounded-xl bg-amber-50 border border-amber-100 p-2">
+                <div class="text-[11px] text-slate-500 font-medium">正午太陽仰角</div>
+                <div id="altitudeText" class="text-sm sm:text-base font-extrabold text-amber-700 mt-0.5">90.0°</div>
+              </div>
+              <div class="rounded-xl bg-sky-50 border border-sky-100 p-2">
+                <div class="text-[11px] text-slate-500 font-medium">正午方位／竿影</div>
+                <div id="shadowText" class="text-xs sm:text-sm font-extrabold text-sky-800 mt-1">直射頭頂・無影</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Exploration Controls & Live Explanation -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Observer Location & Experiment Toggles -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+              <span>🧭</span> 觀測者位置與實驗變因
+            </h3>
+            <span class="text-xs text-slate-500">切換不同緯度觀察晝夜與太陽仰角變化</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5" id="latButtons">
+            <button type="button" data-lat="23.5" data-name="台灣（北回歸線）" class="lat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-sm">
+              台灣 (23.5°N)
+            </button>
+            <button type="button" data-lat="0" data-name="赤道" class="lat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              赤道 (0°)
+            </button>
+            <button type="button" data-lat="45" data-name="北半球中緯度" class="lat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              中緯度 (45°N)
+            </button>
+            <button type="button" data-lat="66.5" data-name="北極圈" class="lat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              北極圈 (66.5°N)
+            </button>
+            <button type="button" data-lat="-23.5" data-name="南回歸線" class="lat-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              南回歸線 (23.5°S)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2 border-t border-slate-100 text-xs sm:text-sm">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="toggleTiltZero" type="checkbox" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="font-semibold text-slate-700">實驗對照：假設地軸不傾斜 (0°)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="toggleRays" type="checkbox" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="font-medium text-slate-600">顯示太陽光線</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="toggleSpin" type="checkbox" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="font-medium text-slate-600">顯示 3D 地球自轉</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="toggleDome" type="checkbox" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="font-medium text-slate-600">顯示觀測者天球</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Live Dynamic Summary Card -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl shadow-sm border border-blue-200 p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <h3 id="summaryTitle" class="font-extrabold text-blue-900 text-base">☀️ 夏至｜北半球白晝最長</h3>
+              <span id="observerTag" class="text-xs font-semibold bg-white text-blue-700 px-2.5 py-0.5 rounded-full border border-blue-200">台灣 23.5°N</span>
+            </div>
+            <p id="summaryDesc" class="text-sm text-slate-700 leading-relaxed">
+              太陽直射北回歸線，北半球白晝最長、黑夜最短。正午時太陽幾乎直射台灣頭頂，竿影最短！
+            </p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-blue-200/70 flex items-center justify-between text-xs text-blue-800 font-medium">
+            <span id="poleNote">北極圈出現永晝現象</span>
+            <button id="goQuizInlineBtn" type="button" class="underline hover:text-blue-950 font-bold">去挑戰隨堂測驗 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Textbook Knowledge Base -->
+    <section id="knowledgeView" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xl">📖</div>
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">知識庫：春分、夏至、秋分、冬至</h2>
+            <p class="text-sm text-slate-500">認識古人制定「分」與「至」的科學原理</p>
+          </div>
+        </div>
+
+        <div class="bg-sky-50 border-l-4 border-sky-500 rounded-r-xl p-4 text-slate-700 leading-relaxed space-y-2 text-sm sm:text-base">
+          <p>當地球繞著太陽公轉至不同位置時，<strong>陽光直射地球上的緯度也不相同</strong>。古人為了耕種需要，依據此現象制定了「分」與「至」。</p>
+          <p><strong>「分」</strong>為平分的意思，<strong>春分</strong>與<strong>秋分</strong>是一年中<strong>白晝與黑夜一樣長</strong>的日子。</p>
+          <p><strong>「至」</strong>為最、達極點意思，<strong>夏至</strong>是北半球<strong>白晝最長</strong>的日子，<strong>冬至</strong>是北半球<strong>黑夜最長</strong>的日子。</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-1.5">
+            <div class="text-lg font-extrabold text-emerald-800">🌸 春分</div>
+            <div class="text-xs font-semibold text-emerald-700">約 3 月 21 日前後</div>
+            <p class="text-sm text-slate-700">太陽直射<strong>赤道 (0°)</strong>，全球晝夜等長（各約 12 小時）。</p>
+            <button type="button" data-jump="0" class="jump-sim-btn mt-2 inline-block text-xs font-bold text-emerald-700 hover:underline">在模擬中觀察 →</button>
+          </div>
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-1.5">
+            <div class="text-lg font-extrabold text-amber-800">☀️ 夏至</div>
+            <div class="text-xs font-semibold text-amber-700">約 6 月 21 日前後</div>
+            <p class="text-sm text-slate-700">太陽直射<strong>北回歸線 (23.5°N)</strong>，北半球白晝最長、黑夜最短。</p>
+            <button type="button" data-jump="90" class="jump-sim-btn mt-2 inline-block text-xs font-bold text-amber-700 hover:underline">在模擬中觀察 →</button>
+          </div>
+          <div class="rounded-2xl border border-orange-200 bg-orange-50/70 p-4 space-y-1.5">
+            <div class="text-lg font-extrabold text-orange-800">🍁 秋分</div>
+            <div class="text-xs font-semibold text-orange-700">約 9 月 23 日前後</div>
+            <p class="text-sm text-slate-700">太陽直射<strong>赤道 (0°)</strong>，全球晝夜等長（各約 12 小時）。</p>
+            <button type="button" data-jump="180" class="jump-sim-btn mt-2 inline-block text-xs font-bold text-orange-700 hover:underline">在模擬中觀察 →</button>
+          </div>
+          <div class="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 space-y-1.5">
+            <div class="text-lg font-extrabold text-sky-800">❄️ 冬至</div>
+            <div class="text-xs font-semibold text-sky-700">約 12 月 22 日前後</div>
+            <p class="text-sm text-slate-700">太陽直射<strong>南回歸線 (23.5°S)</strong>，北半球黑夜最長、白晝最短。</p>
+            <button type="button" data-jump="270" class="jump-sim-btn mt-2 inline-block text-xs font-bold text-sky-700 hover:underline">在模擬中觀察 →</button>
+          </div>
+        </div>
+
+        <div class="mt-5 rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">
+          <strong>💡 思考小實驗：</strong>為什麼會有四季和晝夜長短變化？回到「互動模擬」分頁，試著勾選<strong>「假設地軸不傾斜 (0°)」</strong>再轉動地球，看看陽光直射點和晝夜長短會發生什麼事！
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Interactive Classroom Quiz -->
+    <section id="quizView" class="hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 max-w-3xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">🎯 隨堂互動小挑戰</h2>
+            <p class="text-sm text-slate-500">測試看看你對「二分二至」有多了解！</p>
+          </div>
+          <div class="text-sm font-bold bg-blue-50 text-blue-700 px-3 py-1 rounded-full">
+            得分：<span id="quizScore">0</span> / <span id="quizTotal">5</span>
+          </div>
+        </div>
+
+        <div id="quizContainer" class="mt-4 space-y-4"></div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+          <button id="resetQuizBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+            🔄 重新作答
+          </button>
+          <button id="backToSimBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+            回到互動模擬
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // ===== State =====
+      const state = {
+        angleDeg: 90,        // 0=春分(Top), 90=夏至(Left), 180=秋分(Bottom), 270=冬至(Right)
+        playing: false,
+        speed: 1,            // multiplier
+        observerLat: 23.5,   // default Taiwan Tropic of Cancer
+        observerName: '台灣（北回歸線）',
+        tiltDeg: 23.5,       // 23.5 or 0 for experiment
+        showRays: true,
+        showDome: true,
+        showSpin: true,
+        spinDeg: 25,
+        dragging: false,
+        earthScreenPos: { x: 0, y: 0, r: 24 },
+        orbitGeom: { cx: 0, cy: 0, rx: 140, ry: 85 }
+      };
+
+      const SOLAR_TERMS = [
+        { name: '春分', angle: 0, date: '3月21日', subsolar: '太陽直射赤道', color: '#34d399' },
+        { name: '夏至', angle: 90, date: '6月21日', subsolar: '太陽直射北回歸線', color: '#fbbf24' },
+        { name: '秋分', angle: 180, date: '9月23日', subsolar: '太陽直射赤道', color: '#fb923c' },
+        { name: '冬至', angle: 270, date: '12月22日', subsolar: '太陽直射南回歸線', color: '#60a5fa' }
+      ];
+
+      const QUIZ_QUESTIONS = [
+        {
+          q: '1. 一年中，哪兩天是「白晝與黑夜一樣長」的日子？',
+          options: ['春分與夏至', '春分與秋分', '夏至與冬至', '秋分與冬至'],
+          answer: 1,
+          explain: '「分」為平分的意思，春分與秋分時太陽直射赤道，全球晝夜等長（各約 12 小時）。'
+        },
+        {
+          q: '2. 夏至這一天，太陽直射地球上的哪一條緯線？',
+          options: ['赤道 (0°)', '北回歸線 (23.5°N)', '南回歸線 (23.5°S)', '北極圈 (66.5°N)'],
+          answer: 1,
+          explain: '夏至時地球北極偏向太陽，陽光直射北回歸線 (23.5°N)，北半球白晝最長。'
+        },
+        {
+          q: '3. 冬至時，台灣（北半球）的白晝與黑夜長短關係為何？',
+          options: ['白晝最長、黑夜最短', '白晝與黑夜一樣長', '黑夜最長、白晝最短', '整天都是黑夜'],
+          answer: 2,
+          explain: '冬至時太陽直射南回歸線，北半球受光時間最短，是一年中黑夜最長的日子。'
+        },
+        {
+          q: '4. 在台灣（約北緯 23.5°），哪一個節氣的正午太陽仰角最高、竿影最短？',
+          options: ['春分', '夏至', '秋分', '冬至'],
+          answer: 1,
+          explain: '夏至時太陽直射北回歸線，正午時太陽幾乎在台灣頭頂正上方（仰角約 90°），影子最短。'
+        },
+        {
+          q: '5. 如果地球自轉軸「沒有傾斜（0°）」，地球公轉時會發生什麼現象？',
+          options: ['依然有明顯四季變化', '陽光永遠直射赤道，每天晝夜等長', '北半球永遠是夏天', '太陽不會從東邊升起'],
+          answer: 1,
+          explain: '地軸傾斜 23.5° 加上地球公轉，才造成陽光直射緯度南北移動；若不傾斜，陽光將永遠直射赤道，沒有晝夜長短變化。'
+        }
+      ];
+
+      let quizAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
+
+      // ===== DOM Refs =====
+      const orbitCanvas = document.getElementById('orbitCanvas');
+      const closeupCanvas = document.getElementById('closeupCanvas');
+      const orbitContainer = document.getElementById('orbitContainer');
+      const closeupContainer = document.getElementById('closeupContainer');
+      const orbitSlider = document.getElementById('orbitSlider');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playPauseIcon = document.getElementById('playPauseIcon');
+      const playPauseText = document.getElementById('playPauseText');
+      const dateReadout = document.getElementById('dateReadout');
+      const tiltStatusBadge = document.getElementById('tiltStatusBadge');
+      const subsolarBadge = document.getElementById('subsolarBadge');
+      const dayHoursText = document.getElementById('dayHoursText');
+      const nightHoursText = document.getElementById('nightHoursText');
+      const dayBar = document.getElementById('dayBar');
+      const nightBar = document.getElementById('nightBar');
+      const declinationText = document.getElementById('declinationText');
+      const altitudeText = document.getElementById('altitudeText');
+      const shadowText = document.getElementById('shadowText');
+      const summaryTitle = document.getElementById('summaryTitle');
+      const summaryDesc = document.getElementById('summaryDesc');
+      const observerTag = document.getElementById('observerTag');
+      const poleNote = document.getElementById('poleNote');
+
+      // ===== Astronomy Calculations =====
+      function normalizeAngle(deg) {
+        let a = deg % 360;
+        if (a < 0) a += 360;
+        return a;
+      }
+
+      function getDeclinationDeg(angleDeg) {
+        const rad = (angleDeg * Math.PI) / 180;
+        return state.tiltDeg * Math.sin(rad);
+      }
+
+      function getDaylightHours(latDeg, decDeg) {
+        const latRad = (latDeg * Math.PI) / 180;
+        const decRad = (decDeg * Math.PI) / 180;
+        const val = -Math.tan(latRad) * Math.tan(decRad);
+        if (val <= -1) return 24;
+        if (val >= 1) return 0;
+        const haDeg = (Math.acos(val) * 180) / Math.PI;
+        return (2 * haDeg) / 15;
+      }
+
+      function formatHoursMinutes(hours) {
+        if (hours >= 23.99) return '24小時00分（永晝）';
+        if (hours <= 0.01) return '0小時00分（永夜）';
+        const totalMin = Math.round(hours * 60);
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return `${h}小時${String(m).padStart(2, '0')}分`;
+      }
+
+      function getCalendarInfo(angleDeg) {
+        const a = normalizeAngle(angleDeg);
+        // Piecewise interpolation matching exact equinox/solstice dates:
+        // 0->Mar 21 (day 0), 90->Jun 21 (day 92), 180->Sep 23 (day 186), 270->Dec 22 (day 276), 360->Mar 21 (day 365)
+        let daysFromEquinox;
+        if (a <= 90) daysFromEquinox = (a / 90) * 92;
+        else if (a <= 180) daysFromEquinox = 92 + ((a - 90) / 90) * 94;
+        else if (a <= 270) daysFromEquinox = 186 + ((a - 180) / 90) * 90;
+        else daysFromEquinox = 276 + ((a - 270) / 90) * 89;
+        const baseDate = new Date(2026, 2, 21); // March 21
+        baseDate.setDate(baseDate.getDate() + Math.round(daysFromEquinox));
+        const month = baseDate.getMonth() + 1;
+        const day = baseDate.getDate();
+
+        let termName = '';
+        let icon = '🌍';
+        if (Math.abs(a - 0) <= 6 || Math.abs(a - 360) <= 6) {
+          termName = '春分'; icon = '🌸';
+        } else if (Math.abs(a - 90) <= 6) {
+          termName = '夏至'; icon = '☀️';
+        } else if (Math.abs(a - 180) <= 6) {
+          termName = '秋分'; icon = '🍁';
+        } else if (Math.abs(a - 270) <= 6) {
+          termName = '冬至'; icon = '❄️';
+        } else if (a > 6 && a < 84) {
+          termName = '春分 → 夏至'; icon = '🌱';
+        } else if (a > 96 && a < 174) {
+          termName = '夏至 → 秋分'; icon = '🌻';
+        } else if (a > 186 && a < 264) {
+          termName = '秋分 → 冬至'; icon = '🍂';
+        } else {
+          termName = '冬至 → 春分'; icon = '⛄';
+        }
+
+        return { month, day, termName, icon };
+      }
+
+      // ===== Canvas Sizing =====
+      function resizeCanvas(canvas, container) {
+        const rect = container.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(260, Math.floor(rect.width));
+        const h = Math.max(220, Math.floor(rect.height));
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      // Generate static starfield
+      const stars = Array.from({ length: 75 }, (_, i) => ({
+        x: ((i * 73 + 19) % 100) / 100,
+        y: ((i * 41 + 37) % 100) / 100,
+        r: (i % 3 === 0 ? 1.5 : 0.9),
+        a: 0.35 + ((i * 17) % 60) / 100
+      }));
+
+      // ===== 3D Spherical Globe Data & Renderer =====
+      // Simplified continent polygons in [lonDeg, latDeg]
+      // Wide northern landmasses are split into <100° longitude lobes so 3D hemisphere clipping never wraps across both limbs.
+      const CONTINENTS = [
+        // Europe & West Asia
+        [[-6,38],[8,48],[26,58],[52,66],[74,66],[74,26],[66,26],[46,24],[34,32],[14,36]],
+        // East Asia & Siberia (overlaps slightly at 72°E to avoid seam)
+        [[70,66],[95,70],[130,66],[156,60],[142,48],[122,38],[118,24],[105,12],[96,20],[78,10],[70,26]],
+        // Africa
+        [[-16,15],[-8,32],[12,35],[32,31],[44,12],[40,-10],[28,-32],[16,-32],[10,-5],[-8,5]],
+        // North America (West)
+        [[-158,60],[-135,68],[-102,68],[-102,22],[-112,26],[-126,48],[-148,58]],
+        // North America (East, overlaps slightly at -104°W)
+        [[-106,68],[-84,64],[-62,52],[-76,34],[-82,24],[-92,19],[-106,22]],
+        // Central America Isthmus (connects North & South America seamlessly)
+        [[-105,23],[-92,20],[-86,16],[-82,11],[-77,9],[-79,7],[-85,10],[-94,15],[-105,19]],
+        // South America
+        [[-80,10],[-62,10],[-36,-6],[-42,-22],[-58,-38],[-68,-52],[-74,-40],[-81,-4]],
+        // Australia
+        [[114,-22],[132,-12],[152,-24],[146,-38],[124,-34],[114,-28]],
+        // Greenland
+        [[-52,62],[-42,80],[-20,76],[-32,64]]
+      ];
+
+      // Clip a 3D polygon to the front hemisphere (z >= 0) using Sutherland-Hodgman
+      function clipPolygonFrontHemisphere(pts3D) {
+        const out = [];
+        const n = pts3D.length;
+        if (n < 3) return out;
+        for (let i = 0; i < n; i++) {
+          const a = pts3D[i];
+          const b = pts3D[(i + 1) % n];
+          const aIn = a.z >= 0;
+          const bIn = b.z >= 0;
+          if (aIn && bIn) {
+            out.push(b);
+          } else if (aIn && !bIn) {
+            const t = a.z / (a.z - b.z);
+            const ix = a.x + t * (b.x - a.x);
+            const iy = a.y + t * (b.y - a.y);
+            const len = Math.hypot(ix, iy) || 1;
+            out.push({ x: ix / len, y: iy / len, z: 0 });
+          } else if (!aIn && bIn) {
+            const t = a.z / (a.z - b.z);
+            const ix = a.x + t * (b.x - a.x);
+            const iy = a.y + t * (b.y - a.y);
+            const len = Math.hypot(ix, iy) || 1;
+            out.push({ x: ix / len, y: iy / len, z: 0 });
+            out.push(b);
+          }
+        }
+        return out;
+      }
+
+      function draw3DGlobeSurface(ctx, r, spinDeg, detailed) {
+        // 3D Ocean radial gradient (gives true spherical volume)
+        const oceanGrad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
+        oceanGrad.addColorStop(0, '#38bdf8');
+        oceanGrad.addColorStop(0.55, '#0284c7');
+        oceanGrad.addColorStop(1, '#03437a');
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = oceanGrad;
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        // 3D Rotating Longitude Meridians (every 30 deg)
+        ctx.strokeStyle = detailed ? 'rgba(186, 230, 253, 0.28)' : 'rgba(186, 230, 253, 0.22)';
+        ctx.lineWidth = detailed ? 1.1 : 0.8;
+        const stepLat = detailed ? 10 : 20;
+        for (let baseLon = 0; baseLon < 360; baseLon += 30) {
+          const lon = ((baseLon + spinDeg + 180) % 360 + 360) % 360 - 180;
+          if (Math.abs(lon) > 90) continue; // back hemisphere
+          const lonRad = (lon * Math.PI) / 180;
+          const sinLon = Math.sin(lonRad);
+          ctx.beginPath();
+          let started = false;
+          for (let lat = -85; lat <= 85; lat += stepLat) {
+            const latRad = (lat * Math.PI) / 180;
+            const px = r * Math.cos(latRad) * sinLon;
+            const py = -r * Math.sin(latRad);
+            if (!started) { ctx.moveTo(px, py); started = true; }
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // 3D Projected Continents with exact front-hemisphere (z >= 0) clipping
+        ctx.fillStyle = '#22c55e';
+
+        CONTINENTS.forEach((poly) => {
+          const pts3D = poly.map(([lonDeg, latDeg]) => {
+            const lonRad = ((lonDeg + spinDeg) * Math.PI) / 180;
+            const latRad = (latDeg * Math.PI) / 180;
+            const cosLat = Math.cos(latRad);
+            return {
+              x: cosLat * Math.sin(lonRad),
+              y: -Math.sin(latRad),
+              z: cosLat * Math.cos(lonRad)
+            };
+          });
+
+          const clipped = clipPolygonFrontHemisphere(pts3D);
+          if (clipped.length < 3) return;
+
+          ctx.beginPath();
+          clipped.forEach((p, idx) => {
+            const px = p.x * r;
+            const py = p.y * r;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Polar ice caps
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+        ctx.fillRect(-r, -r, r * 2, r * 0.11);
+        ctx.fillRect(-r, r * 0.89, r * 2, r * 0.11);
+
+        // Rotating Taiwan / reference marker (121°E, observerLat) so spin is crystal clear!
+        const twLon = ((121 + spinDeg + 180) % 360 + 360) % 360 - 180;
+        if (Math.abs(twLon) <= 88) {
+          const twLonRad = (twLon * Math.PI) / 180;
+          const twLatRad = (state.observerLat * Math.PI) / 180;
+          const tx = r * Math.cos(twLatRad) * Math.sin(twLonRad);
+          const ty = -r * Math.sin(twLatRad);
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(tx, ty, detailed ? 3.8 : 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = detailed ? 1.4 : 0.9;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawSpinArrow(ctx, r, detailed) {
+        // Curved 3D rotation arrow near North Pole showing West->East (counter-clockwise from N)
+        const ay = -r * (detailed ? 1.16 : 1.24);
+        const rx = r * (detailed ? 0.38 : 0.44);
+        const ry = r * (detailed ? 0.12 : 0.15);
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = detailed ? 2 : 1.5;
+        ctx.beginPath();
+        ctx.ellipse(0, ay, rx, ry, 0, 0.15 * Math.PI, 0.88 * Math.PI);
+        ctx.stroke();
+
+        // Arrowhead on the right side pointing right (West->East on front)
+        const tipX = rx * Math.cos(0.15 * Math.PI);
+        const tipY = ay + ry * Math.sin(0.15 * Math.PI);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(tipX + 4, tipY - 1);
+        ctx.lineTo(tipX - 3, tipY - 4.5);
+        ctx.lineTo(tipX - 1.5, tipY + 3.5);
+        ctx.closePath();
+        ctx.fill();
+
+        if (detailed) {
+          ctx.fillStyle = '#7dd3fc';
+          ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('由西向東自轉', rx + 6, ay + 4);
+        }
+        ctx.restore();
+      }
+
+      // ===== Draw Mini Earth (Orbit View) =====
+      function drawMiniEarth(ctx, x, y, r, angleDeg, isCurrent) {
+        const tiltRad = (state.tiltDeg * Math.PI) / 180;
+        const rad = (angleDeg * Math.PI) / 180;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        if (isCurrent) {
+          const glow = ctx.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 1.9);
+          glow.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+          glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Axis line (tilted to TOP-RIGHT matching textbook)
+        ctx.save();
+        ctx.rotate(tiltRad);
+        ctx.strokeStyle = isCurrent ? '#e2e8f0' : 'rgba(203, 213, 225, 0.55)';
+        ctx.lineWidth = isCurrent ? 2.2 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.48);
+        ctx.lineTo(0, r * 1.48);
+        ctx.stroke();
+
+        // North pole tip
+        if (isCurrent) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('N', 0, -r * 1.58);
+        }
+
+        // 3D Rotating Globe Surface
+        draw3DGlobeSurface(ctx, r, isCurrent ? state.spinDeg : 25, false);
+
+        if (isCurrent && state.showSpin) {
+          drawSpinArrow(ctx, r, false);
+        }
+
+        // Clip inside sphere for latitude lines
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Equator (red)
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = isCurrent ? 1.8 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-r, 0);
+        ctx.lineTo(r, 0);
+        ctx.stroke();
+
+        // Tropics (white dashed)
+        const tropicY = r * Math.sin((23.5 * Math.PI) / 180);
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath();
+        ctx.moveTo(-r, -tropicY);
+        ctx.lineTo(r, -tropicY);
+        ctx.moveTo(-r, tropicY);
+        ctx.lineTo(r, tropicY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+        ctx.restore();
+
+        // Day/night shading facing center Sun
+        // Vector from Earth to Sun: Sun is at (cx, cy), Earth is at (cx - rx*sin, cy - ry*cos)
+        // So vector Earth->Sun is (+rx*sin, +ry*cos)
+        const sunDirAngle = Math.atan2(
+          state.orbitGeom.ry * Math.cos(rad),
+          state.orbitGeom.rx * Math.sin(rad)
+        );
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.rotate(sunDirAngle);
+        // Right side (+x) faces Sun, Left side (-x) is night
+        ctx.fillStyle = 'rgba(9, 17, 36, 0.56)';
+        ctx.beginPath();
+        ctx.arc(0, 0, r, Math.PI / 2, (3 * Math.PI) / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Outer rim
+        ctx.strokeStyle = isCurrent ? '#ffffff' : 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = isCurrent ? 2 : 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // ===== Draw Orbit Canvas =====
+      function drawOrbitView(timeMs) {
+        const { ctx, w, h } = resizeCanvas(orbitCanvas, orbitContainer);
+        const cx = w / 2;
+        const cy = h / 2 + 4;
+        const rx = Math.min(w * 0.34, 210);
+        const ry = Math.min(h * 0.29, 105);
+        state.orbitGeom = { cx, cy, rx, ry };
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Stars
+        stars.forEach((s) => {
+          ctx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Orbit ellipse
+        ctx.save();
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.38)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 6]);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Counter-clockwise direction arrows at 45, 135, 225, 315 deg
+        [45, 135, 225, 315].forEach((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const ax = cx - rx * Math.sin(rad);
+          const ay = cy - ry * Math.cos(rad);
+          // Tangent for increasing angle: dx/dtheta = -rx*cos, dy/dtheta = +ry*sin
+          const tx = -rx * Math.cos(rad);
+          const ty = ry * Math.sin(rad);
+          const rot = Math.atan2(ty, tx);
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.rotate(rot);
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.85)';
+          ctx.beginPath();
+          ctx.moveTo(8, 0);
+          ctx.lineTo(-5, -5);
+          ctx.lineTo(-2, 0);
+          ctx.lineTo(-5, 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Sun in center with subtle pulse
+        const pulse = 1 + 0.04 * Math.sin((timeMs || 0) / 380);
+        const sunR = Math.min(28, Math.max(20, w * 0.048));
+        const sunGlow = ctx.createRadialGradient(cx, cy, sunR * 0.4, cx, cy, sunR * 2.4 * pulse);
+        sunGlow.addColorStop(0, 'rgba(254, 240, 138, 1)');
+        sunGlow.addColorStop(0.35, 'rgba(251, 191, 36, 0.7)');
+        sunGlow.addColorStop(0.7, 'rgba(245, 158, 11, 0.18)');
+        sunGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, sunR * 2.4 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(cx, cy, sunR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef9c3';
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('太陽', cx, cy + sunR + 17);
+
+        // Four reference solar term nodes + labels
+        SOLAR_TERMS.forEach((term) => {
+          const rad = (term.angle * Math.PI) / 180;
+          const tx = cx - rx * Math.sin(rad);
+          const ty = cy - ry * Math.cos(rad);
+
+          // Ghost reference Earth
+          drawMiniEarth(ctx, tx, ty, 13, term.angle, false);
+
+          // Label positioning
+          ctx.textAlign = 'center';
+          let lx = tx;
+          let ly = ty;
+          if (term.angle === 0) {
+            ly = ty - 28;
+          } else if (term.angle === 180) {
+            ly = ty + 32;
+          } else if (term.angle === 90) {
+            lx = Math.max(56, tx - 72);
+            ly = ty - 4;
+          } else if (term.angle === 270) {
+            lx = Math.min(w - 56, tx + 72);
+            ly = ty - 4;
+          }
+
+          ctx.fillStyle = term.color;
+          ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+          ctx.fillText(term.name, lx, ly);
+
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+          ctx.font = '11px "Noto Sans TC", sans-serif';
+          const shortSub = state.tiltDeg === 0 ? '直射赤道' : term.subsolar.replace('太陽', '');
+          ctx.fillText(shortSub, lx, ly + 15);
+        });
+
+        // Current Earth position
+        const curRad = (state.angleDeg * Math.PI) / 180;
+        const ex = cx - rx * Math.sin(curRad);
+        const ey = cy - ry * Math.cos(curRad);
+        const earthR = Math.min(23, Math.max(18, w * 0.036));
+        state.earthScreenPos = { x: ex, y: ey, r: earthR };
+
+        // Beam from Sun to current Earth
+        ctx.save();
+        const beamGrad = ctx.createLinearGradient(cx, cy, ex, ey);
+        beamGrad.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+        beamGrad.addColorStop(1, 'rgba(253, 224, 71, 0.08)');
+        ctx.strokeStyle = beamGrad;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+        ctx.restore();
+
+        drawMiniEarth(ctx, ex, ey, earthR, state.angleDeg, true);
+      }
+
+      // ===== Draw Close-up Sunlight & Observer Canvas =====
+      // Fixed-axis view (matching textbook): Earth's axis ALWAYS tilts 23.5° to upper-right (toward Polaris);
+      // 3D sunlight direction rotates around Earth as it orbits!
+      function drawCloseupView() {
+        const { ctx, w, h } = resizeCanvas(closeupCanvas, closeupContainer);
+        ctx.clearRect(0, 0, w, h);
+
+        const rad = (state.angleDeg * Math.PI) / 180;
+        const tiltRad = (state.tiltDeg * Math.PI) / 180;
+        // Unit vector FROM Earth TO Sun in screen space: +X right, +Z out of screen toward viewer
+        // 0°(春分): (0,0,+1) front | 90°(夏至): (+1,0,0) right | 180°(秋分): (0,0,-1) back | 270°(冬至): (-1,0,0) left
+        const sx = Math.sin(rad);
+        const sz = Math.cos(rad);
+        const sunSide = sx >= 0 ? 1 : -1;
+        const sideStrength = Math.min(1, Math.max(0, (Math.abs(sx) - 0.14) / 0.36));
+
+        const earthX = w * 0.5;
+        const earthY = h * 0.54;
+        const earthR = Math.min(w * 0.23, h * 0.31, 76);
+
+        // True 3D perspective distant Sun behind Earth (near 秋分, sz < -0.15)
+        // Drawn BEFORE Earth so Earth naturally occludes it, creating clear front/back depth!
+        const backAlpha = sz < -0.15 ? Math.min(1, (-sz - 0.15) / 0.6) : 0;
+        if (backAlpha > 0.02) {
+          // Perspective shift: distant Sun is smaller and sits higher behind Earth's upper-back horizon
+          const farSunX = earthX + sx * (w * 0.42);
+          const farSunY = earthY - (-sz) * (earthR * 1.05);
+          const farSunR = 24 + (1 - Math.abs(sz)) * 8;
+
+          ctx.save();
+          ctx.globalAlpha = backAlpha;
+
+          // Soft distant solar corona
+          const corona = ctx.createRadialGradient(farSunX, farSunY, farSunR * 0.3, farSunX, farSunY, farSunR * 3.1);
+          corona.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
+          corona.addColorStop(0.32, 'rgba(251, 191, 36, 0.5)');
+          corona.addColorStop(0.7, 'rgba(245, 158, 11, 0.12)');
+          corona.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = corona;
+          ctx.beginPath();
+          ctx.arc(farSunX, farSunY, farSunR * 3.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Perspective light cone rays fanning from distant Sun toward Earth's back silhouette
+          if (state.showRays) {
+            const rayTargets = [
+              { x: earthX - earthR * 0.85, y: earthY - earthR * 0.15 },
+              { x: earthX - earthR * 0.42, y: earthY - earthR * 0.4 },
+              { x: earthX, y: earthY },
+              { x: earthX + earthR * 0.42, y: earthY - earthR * 0.4 },
+              { x: earthX + earthR * 0.85, y: earthY - earthR * 0.15 }
+            ];
+            rayTargets.forEach((pt, idx) => {
+              ctx.strokeStyle = idx === 2 ? 'rgba(244, 63, 94, 0.7)' : 'rgba(253, 224, 71, 0.42)';
+              ctx.lineWidth = idx === 2 ? 2 : 1.3;
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(farSunX, farSunY);
+              ctx.lineTo(pt.x, pt.y);
+              ctx.stroke();
+            });
+            ctx.setLineDash([]);
+          }
+
+          // Distant Sun sphere (occluded cleanly by Earth drawn later)
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(farSunX, farSunY, farSunR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Distant Sun label
+          if (Math.abs(sx) < 0.45) {
+            ctx.fillStyle = '#fef08a';
+            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('遠方太陽（後方）', farSunX + farSunR + 8, farSunY + 4);
+          }
+
+          ctx.restore();
+        }
+
+        // Side Sun glow & parallel rays (Right for 夏至 half, Left for 冬至 half)
+        if (sideStrength > 0.02) {
+          const sunEdgeX = sunSide > 0 ? w - 12 : 12;
+          const sunArcX = sunSide > 0 ? w + 20 : -20;
+
+          ctx.save();
+          ctx.globalAlpha = sideStrength;
+          const sunGrad = ctx.createRadialGradient(sunEdgeX, earthY, 8, sunEdgeX, earthY, 88);
+          sunGrad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+          sunGrad.addColorStop(0.4, 'rgba(251, 191, 36, 0.42)');
+          sunGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = sunGrad;
+          ctx.beginPath();
+          ctx.arc(sunEdgeX, earthY, 88, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(sunArcX, earthY, 42, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fef08a';
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = sunSide > 0 ? 'right' : 'left';
+          ctx.fillText('太陽光', sunSide > 0 ? w - 10 : 10, 22);
+
+          // Parallel sunlight rays
+          if (state.showRays) {
+            const rayOffsets = [-0.72, -0.36, 0, 0.36, 0.72];
+            rayOffsets.forEach((f) => {
+              const ry = earthY + f * earthR;
+              const isCenter = f === 0;
+              const dxEdge = Math.sqrt(Math.max(0, earthR * earthR - (ry - earthY) * (ry - earthY)));
+              const hitX = earthX + sunSide * dxEdge;
+              const startX = sunSide > 0 ? w - 26 : 26;
+
+              ctx.save();
+              ctx.strokeStyle = isCenter ? '#f43f5e' : 'rgba(253, 224, 71, 0.55)';
+              ctx.lineWidth = isCenter ? 2.6 : 1.5;
+              if (!isCenter) ctx.setLineDash([5, 4]);
+              ctx.beginPath();
+              ctx.moveTo(startX, ry);
+              ctx.lineTo(hitX + sunSide * 4, ry);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              // Arrowhead pointing toward Earth
+              ctx.fillStyle = isCenter ? '#f43f5e' : 'rgba(253, 224, 71, 0.8)';
+              ctx.beginPath();
+              ctx.moveTo(hitX + sunSide * 2, ry);
+              ctx.lineTo(hitX + sunSide * 10, ry - 4);
+              ctx.lineTo(hitX + sunSide * 10, ry + 4);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            });
+          }
+          ctx.restore();
+        }
+
+        // Draw Earth centered with FIXED axis tilt
+        ctx.save();
+        ctx.translate(earthX, earthY);
+
+        // Fixed tilted group (NEVER wobbles!)
+        ctx.save();
+        ctx.rotate(tiltRad);
+
+        // Axis line
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -earthR * 1.32);
+        ctx.lineTo(0, earthR * 1.32);
+        ctx.stroke();
+
+        // Dashed pointer toward Polaris (北極星)
+        if (state.tiltDeg > 0) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.65)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(0, -earthR * 1.32);
+          ctx.lineTo(0, -earthR * 1.56);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // N / S labels & Polaris indicator (drawn upright relative to axis)
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(state.tiltDeg > 0 ? '★ 指向北極星 (固定)' : '北極 N (0°)', 0, -earthR * 1.62);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.fillText('南極 S', 0, earthR * 1.47);
+
+        // 3D Rotating Globe Surface
+        draw3DGlobeSurface(ctx, earthR, state.spinDeg, true);
+
+        if (state.showSpin) {
+          drawSpinArrow(ctx, earthR, true);
+        }
+
+        // Clip inside Earth for latitude overlays
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, earthR, 0, Math.PI * 2);
+        ctx.clip();
+
+        const latLine = (latDeg, stroke, lw, dash) => {
+          const y = -earthR * Math.sin((latDeg * Math.PI) / 180);
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lw;
+          ctx.setLineDash(dash || []);
+          ctx.beginPath();
+          ctx.moveTo(-earthR, y);
+          ctx.lineTo(earthR, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        };
+
+        latLine(0, '#ef4444', 2.2);
+        latLine(23.5, 'rgba(255,255,255,0.9)', 1.5, [4, 3]);
+        latLine(-23.5, 'rgba(255,255,255,0.9)', 1.5, [4, 3]);
+        latLine(66.5, 'rgba(125,211,252,0.75)', 1.2, [2, 3]);
+        latLine(-66.5, 'rgba(125,211,252,0.75)', 1.2, [2, 3]);
+
+        // Highlight observer's latitude band
+        const obsY = -earthR * Math.sin((state.observerLat * Math.PI) / 180);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-earthR, obsY);
+        ctx.lineTo(earthR, obsY);
+        ctx.stroke();
+
+        ctx.restore(); // end clip
+        ctx.restore(); // end fixed tilt rotate
+
+        // Exact 3D Day/Night Shading based on rotating Sun vector (sx, 0, sz)
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, earthR, 0, Math.PI * 2);
+        ctx.clip();
+
+        const steps = 48;
+        ctx.fillStyle = 'rgba(7, 13, 28, 0.62)';
+        ctx.beginPath();
+        if (sunSide > 0) {
+          // Dark limb is LEFT semicircle (top to bottom counter-clockwise)
+          ctx.arc(0, 0, earthR, -Math.PI / 2, Math.PI / 2, true);
+        } else {
+          // Dark limb is RIGHT semicircle (top to bottom clockwise)
+          ctx.arc(0, 0, earthR, -Math.PI / 2, Math.PI / 2, false);
+        }
+        // Terminator curve back from bottom (+earthR) to top (-earthR)
+        for (let i = 0; i <= steps; i++) {
+          const y = earthR - (2 * earthR * i) / steps;
+          const halfChord = Math.sqrt(Math.max(0, earthR * earthR - y * y));
+          const tx = -sunSide * sz * halfChord;
+          ctx.lineTo(tx, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle golden terminator rim when visible on front hemisphere
+        if (Math.abs(sz) < 0.98) {
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.48)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const y = -earthR + (2 * earthR * i) / steps;
+            const halfChord = Math.sqrt(Math.max(0, earthR * earthR - y * y));
+            const tx = -sunSide * sz * halfChord;
+            if (i === 0) ctx.moveTo(tx, y);
+            else ctx.lineTo(tx, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Outer rim + golden backlit atmospheric rim when Sun is behind Earth
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, earthR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (backAlpha > 0.05) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(254, 240, 138, ${0.82 * backAlpha})`;
+          ctx.lineWidth = 3;
+          ctx.shadowColor = 'rgba(251, 191, 36, 0.9)';
+          ctx.shadowBlur = 10;
+          // Backlit upper arc facing the distant upper-back Sun
+          ctx.beginPath();
+          ctx.arc(0, 0, earthR + 0.5, -Math.PI * 0.92, -Math.PI * 0.08);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Subsolar point on 3D sphere: only draw when on the visible front hemisphere (no X-ray piercing!)
+        if (sz >= -0.05) {
+          const subX = earthR * sx;
+          ctx.save();
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.arc(subX, 0, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Observer + Horizon Sky Dome on the sunlit noon limb (matches textbook bottom diagram for both 夏至 and 冬至!)
+        if (state.showDome && sideStrength > 0.2) {
+          const obsLatRad = (state.observerLat * Math.PI) / 180;
+          // Right limb if Sun is on right; Left limb if Sun is on left
+          const obsLocalAngle = sunSide > 0 ? -obsLatRad : Math.PI + obsLatRad;
+          const obsWorldAngle = obsLocalAngle + tiltRad;
+          const ox = earthR * Math.cos(obsWorldAngle);
+          const oy = earthR * Math.sin(obsWorldAngle);
+
+          ctx.save();
+          ctx.globalAlpha = sideStrength;
+          ctx.translate(ox, oy);
+          ctx.rotate(obsWorldAngle); // +X is zenith
+
+          const domeR = 23;
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.25)';
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, domeR, -Math.PI / 2, Math.PI / 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Observer stick figure
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(8, 0);
+          ctx.stroke();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(10, 0, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Direction to Sun (world 0 if right, PI if left)
+          const sunWorldAngle = sunSide > 0 ? 0 : Math.PI;
+          const sunLocalAngle = sunWorldAngle - obsWorldAngle;
+          const dsx = domeR * Math.cos(sunLocalAngle);
+          const dsy = domeR * Math.sin(sunLocalAngle);
+
+          if (dsx >= -1) {
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(dsx, dsy);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(dsx, dsy, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Day / Night side labels
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        if (sideStrength > 0.35) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fde047';
+          ctx.fillText('☀️ 白晝側', sunSide * (earthR + 36), earthR * 0.78);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText('🌙 黑夜側', -sunSide * (earthR + 36), earthR * 0.78);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = sz >= 0 ? '#fde047' : '#cbd5e1';
+          ctx.fillText(
+            sz >= 0 ? '☀️ 陽光從前方直射赤道（晝夜等長）' : '☀️ 陽光從後方直射赤道（晝夜等長）',
+            0,
+            earthR + 40
+          );
+        }
+
+        ctx.restore(); // end earth translate
+
+        // Top-left legend (shifts to right if Sun is on the left so it never overlaps!)
+        ctx.save();
+        const legendRight = sunSide < 0 && sideStrength > 0.35;
+        ctx.font = '11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = legendRight ? 'right' : 'left';
+        const lx = legendRight ? w - 12 : 12;
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText('— 赤道 (0°)', lx, 22);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText('-- 南北回歸線 (23.5°)', lx, 38);
+        ctx.fillStyle = '#fde047';
+        ctx.fillText('— 觀測者緯度', lx, 54);
+        ctx.restore();
+      }
+
+      // ===== Update UI Readouts =====
+      function updateUI() {
+        const a = normalizeAngle(state.angleDeg);
+        const dec = getDeclinationDeg(a);
+        const dayH = getDaylightHours(state.observerLat, dec);
+        const nightH = 24 - dayH;
+        const cal = getCalendarInfo(a);
+
+        // Slider sync
+        orbitSlider.value = a;
+
+        // Date & Term readout
+        dateReadout.textContent = `${cal.month}月${cal.day}日｜${cal.termName}`;
+        tiltStatusBadge.textContent = state.tiltDeg === 0 ? '實驗模式：地軸不傾斜 (0°)' : '地軸傾斜 23.5°';
+
+        // Highlight active season button
+        document.querySelectorAll('.season-btn').forEach((btn) => {
+          const target = Number(btn.dataset.angle);
+          const diff = Math.min(Math.abs(a - target), 360 - Math.abs(a - target));
+          btn.classList.toggle('active', diff <= 6);
+          btn.classList.toggle('ring-2', diff <= 6);
+          btn.classList.toggle('ring-blue-500', diff <= 6);
+        });
+
+        // Subsolar badge & declination text
+        if (Math.abs(dec) < 1.2) {
+          subsolarBadge.textContent = '直射赤道 (0°)';
+          declinationText.textContent = '0.0° (赤道)';
+        } else if (dec > 0) {
+          subsolarBadge.textContent = dec > 22 ? '直射北回歸線' : '直射北半球';
+          declinationText.textContent = `${dec.toFixed(1)}°N`;
+        } else {
+          subsolarBadge.textContent = dec < -22 ? '直射南回歸線' : '直射南半球';
+          declinationText.textContent = `${Math.abs(dec).toFixed(1)}°S`;
+        }
+
+        // Day / Night bar
+        dayHoursText.textContent = formatHoursMinutes(dayH);
+        nightHoursText.textContent = formatHoursMinutes(nightH);
+        const dayPct = (dayH / 24) * 100;
+        dayBar.style.width = `${dayPct.toFixed(1)}%`;
+        nightBar.style.width = `${(100 - dayPct).toFixed(1)}%`;
+
+        // Noon solar altitude & shadow
+        const alt = 90 - Math.abs(state.observerLat - dec);
+        if (alt <= 0) {
+          altitudeText.textContent = '0° (永夜)';
+          shadowText.textContent = '太陽未升起';
+        } else {
+          altitudeText.textContent = `${alt.toFixed(1)}°`;
+          const diff = state.observerLat - dec;
+          if (Math.abs(diff) < 0.8) {
+            shadowText.textContent = '直射頭頂・無影';
+          } else {
+            const dir = diff > 0 ? '偏南' : '偏北';
+            const shadowLen = alt >= 75 ? '影子極短' : alt >= 55 ? '影子中等' : '影子很長';
+            shadowText.textContent = `${dir}・${shadowLen}`;
+          }
+        }
+
+        // Summary card
+        const latStr = state.observerLat === 0 ? '0°' : state.observerLat > 0 ? `${state.observerLat}°N` : `${Math.abs(state.observerLat)}°S`;
+        observerTag.textContent = `${state.observerName.split('（')[0]} ${latStr}`;
+
+        if (state.tiltDeg === 0) {
+          summaryTitle.textContent = '🔬 假設地軸不傾斜 (0°)';
+          summaryDesc.textContent = '當地球自轉軸完全垂直於公轉軌道面時，陽光全年永遠直射赤道，世界各地每天都是白晝 12 小時、黑夜 12 小時，不會產生四季更替！';
+          poleNote.textContent = '試著取消勾選「假設地軸不傾斜」來對照真實地球。';
+        } else {
+          const isSouth = state.observerLat < 0;
+          if (Math.abs(a - 90) <= 12) {
+            summaryTitle.textContent = isSouth ? '❄️ 南半球冬季｜白晝最短' : '☀️ 夏至｜北半球白晝最長';
+            summaryDesc.textContent = isSouth
+              ? '太陽直射北回歸線，南半球斜射角度最大，白晝最短、黑夜最長（南北半球季節剛好相反）。'
+              : '太陽直射北回歸線 (23.5°N)，北半球白晝最長、黑夜最短。正午太陽仰角達到一年最高，竿影最短！';
+            poleNote.textContent = '此時北極圈出現永晝，南極圈出現永夜。';
+          } else if (Math.abs(a - 270) <= 12) {
+            summaryTitle.textContent = isSouth ? '☀️ 南半球夏季｜白晝最長' : '❄️ 冬至｜北半球黑夜最長';
+            summaryDesc.textContent = isSouth
+              ? '太陽直射南回歸線 (23.5°S)，南半球白晝最長、黑夜最短，正午太陽仰角最高！'
+              : '太陽直射南回歸線 (23.5°S)，北半球受光時間最短，是一年中黑夜最長、白晝最短、正午竿影最長的日子。';
+            poleNote.textContent = '此時南極圈出現永晝，北極圈出現永夜。';
+          } else if (Math.abs(a - 0) <= 12 || Math.abs(a - 360) <= 12) {
+            summaryTitle.textContent = '🌸 春分｜全球晝夜等長';
+            summaryDesc.textContent = '「分」代表平分！太陽直射赤道 (0°)，無論在地球哪一個緯度，這一天白晝與黑夜幾乎一樣長（各約 12 小時）。';
+            poleNote.textContent = '春分過後，陽光直射點繼續往北移動。';
+          } else if (Math.abs(a - 180) <= 12) {
+            summaryTitle.textContent = '🍁 秋分｜全球晝夜等長';
+            summaryDesc.textContent = '「分」代表平分！太陽再次直射赤道 (0°)，全球各地白晝與黑夜一樣長（各約 12 小時）。';
+            poleNote.textContent = '秋分過後，陽光直射點繼續往南移動。';
+          } else {
+            summaryTitle.textContent = `${cal.icon} ${cal.termName}（${cal.month}月${cal.day}日）`;
+            summaryDesc.textContent = `陽光目前直射 ${declinationText.textContent}。觀察右側特寫圖中的黃色觀測者緯線，可以看到白晝與黑夜的弧長比例正在隨公轉持續改變。`;
+            poleNote.textContent = dec > 0 ? '目前北半球晝長夜短、南半球晝短夜長。' : '目前北半球晝短夜長、南半球晝長夜短。';
+          }
+        }
+      }
+
+      // ===== Animation Loop =====
+      let lastTime = 0;
+      function animate(now) {
+        if (!lastTime) lastTime = now;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (state.playing && !state.dragging) {
+          state.angleDeg = normalizeAngle(state.angleDeg + dt * 28 * state.speed);
+          updateUI();
+        }
+
+        if (state.showSpin) {
+          const spinRate = state.playing ? 130 * state.speed : 42;
+          state.spinDeg = (state.spinDeg + dt * spinRate) % 360;
+        }
+
+        drawOrbitView(now);
+        drawCloseupView();
+        requestAnimationFrame(animate);
+      }
+
+      // ===== Pointer Interaction on Orbit Canvas =====
+      function getCanvasPoint(evt) {
+        const rect = orbitCanvas.getBoundingClientRect();
+        return {
+          x: evt.clientX - rect.left,
+          y: evt.clientY - rect.top
+        };
+      }
+
+      function updateAngleFromPointer(pt) {
+        const { cx, cy, rx, ry } = state.orbitGeom;
+        const nx = (cx - pt.x) / rx; // = sin(rad)
+        const ny = (cy - pt.y) / ry; // = cos(rad)
+        const rad = Math.atan2(nx, ny);
+        state.angleDeg = normalizeAngle((rad * 180) / Math.PI);
+        updateUI();
+      }
+
+      orbitCanvas.addEventListener('pointerdown', (e) => {
+        const pt = getCanvasPoint(e);
+        // Check if clicking one of the 4 solar term nodes
+        const { cx, cy, rx, ry } = state.orbitGeom;
+        for (const term of SOLAR_TERMS) {
+          const rad = (term.angle * Math.PI) / 180;
+          const tx = cx - rx * Math.sin(rad);
+          const ty = cy - ry * Math.cos(rad);
+          if (Math.hypot(pt.x - tx, pt.y - ty) <= 24) {
+            state.angleDeg = term.angle;
+            state.playing = false;
+            syncPlayButton();
+            updateUI();
+            return;
+          }
+        }
+        state.dragging = true;
+        orbitCanvas.setPointerCapture(e.pointerId);
+        updateAngleFromPointer(pt);
+      });
+
+      orbitCanvas.addEventListener('pointermove', (e) => {
+        if (!state.dragging) return;
+        updateAngleFromPointer(getCanvasPoint(e));
+      });
+
+      orbitCanvas.addEventListener('pointerup', (e) => {
+        if (state.dragging) {
+          state.dragging = false;
+          try { orbitCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      orbitCanvas.addEventListener('pointercancel', () => {
+        state.dragging = false;
+      });
+
+      // ===== Controls Event Listeners =====
+      function syncPlayButton() {
+        playPauseIcon.textContent = state.playing ? '⏸' : '▶';
+        playPauseText.textContent = state.playing ? '暫停公轉' : '開始公轉';
+        playPauseBtn.classList.toggle('bg-amber-500', state.playing);
+        playPauseBtn.classList.toggle('hover:bg-amber-600', state.playing);
+        playPauseBtn.classList.toggle('bg-blue-600', !state.playing);
+        playPauseBtn.classList.toggle('hover:bg-blue-700', !state.playing);
+      }
+
+      playPauseBtn.addEventListener('click', () => {
+        state.playing = !state.playing;
+        syncPlayButton();
+      });
+
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.speed = Number(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-white', active);
+            b.classList.toggle('text-blue-700', active);
+            b.classList.toggle('shadow-sm', active);
+            b.classList.toggle('text-slate-600', !active);
+          });
+        });
+      });
+
+      document.querySelectorAll('.season-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.angleDeg = Number(btn.dataset.angle);
+          state.playing = false;
+          syncPlayButton();
+          updateUI();
+        });
+      });
+
+      orbitSlider.addEventListener('input', (e) => {
+        state.angleDeg = Number(e.target.value);
+        updateUI();
+      });
+
+      document.querySelectorAll('.lat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.observerLat = Number(btn.dataset.lat);
+          state.observerName = btn.dataset.name;
+          document.querySelectorAll('.lat-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-blue-600', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('shadow-sm', active);
+            b.classList.toggle('bg-slate-100', !active);
+            b.classList.toggle('text-slate-700', !active);
+          });
+          updateUI();
+        });
+      });
+
+      document.getElementById('toggleTiltZero').addEventListener('change', (e) => {
+        state.tiltDeg = e.target.checked ? 0 : 23.5;
+        updateUI();
+      });
+
+      document.getElementById('toggleRays').addEventListener('change', (e) => {
+        state.showRays = e.target.checked;
+      });
+
+      document.getElementById('toggleSpin').addEventListener('change', (e) => {
+        state.showSpin = e.target.checked;
+      });
+
+      document.getElementById('toggleDome').addEventListener('change', (e) => {
+        state.showDome = e.target.checked;
+      });
+
+      // ===== Tabs Navigation =====
+      const tabs = {
+        sim: { btn: document.getElementById('tabSimBtn'), view: document.getElementById('simView') },
+        knowledge: { btn: document.getElementById('tabKnowledgeBtn'), view: document.getElementById('knowledgeView') },
+        quiz: { btn: document.getElementById('tabQuizBtn'), view: document.getElementById('quizView') }
+      };
+
+      function switchTab(key) {
+        Object.entries(tabs).forEach(([k, item]) => {
+          const active = k === key;
+          item.view.classList.toggle('hidden', !active);
+          item.btn.classList.toggle('bg-white', active);
+          item.btn.classList.toggle('text-blue-800', active);
+          item.btn.classList.toggle('shadow-sm', active);
+          item.btn.classList.toggle('bg-white/15', !active);
+          item.btn.classList.toggle('text-white', !active);
+        });
+      }
+
+      tabs.sim.btn.addEventListener('click', () => switchTab('sim'));
+      tabs.knowledge.btn.addEventListener('click', () => switchTab('knowledge'));
+      tabs.quiz.btn.addEventListener('click', () => switchTab('quiz'));
+      document.getElementById('goQuizInlineBtn').addEventListener('click', () => switchTab('quiz'));
+      document.getElementById('backToSimBtn').addEventListener('click', () => switchTab('sim'));
+
+      document.querySelectorAll('.jump-sim-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.angleDeg = Number(btn.dataset.jump);
+          state.playing = false;
+          syncPlayButton();
+          switchTab('sim');
+          updateUI();
+        });
+      });
+
+      // ===== Quiz Rendering =====
+      function renderQuiz() {
+        const container = document.getElementById('quizContainer');
+        const scoreEl = document.getElementById('quizScore');
+        const totalEl = document.getElementById('quizTotal');
+        totalEl.textContent = QUIZ_QUESTIONS.length;
+
+        let score = 0;
+        container.innerHTML = '';
+
+        QUIZ_QUESTIONS.forEach((item, qIdx) => {
+          const chosen = quizAnswers[qIdx];
+          if (chosen === item.answer) score++;
+
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-slate-200 p-4 bg-slate-50/70';
+
+          const title = document.createElement('div');
+          title.className = 'font-bold text-slate-800 text-sm sm:text-base mb-3';
+          title.textContent = item.q;
+          card.appendChild(title);
+
+          const optGrid = document.createElement('div');
+          optGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+
+          item.options.forEach((optText, oIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            let cls = 'text-left px-3.5 py-2.5 rounded-xl border text-sm font-medium transition ';
+            if (chosen === null) {
+              cls += 'bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50 text-slate-700';
+            } else if (oIdx === item.answer) {
+              cls += 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
+            } else if (oIdx === chosen) {
+              cls += 'bg-rose-50 border-rose-400 text-rose-900 font-bold';
+            } else {
+              cls += 'bg-white/60 border-slate-200 text-slate-400';
+            }
+            btn.className = cls;
+            btn.textContent = `${['A', 'B', 'C', 'D'][oIdx]}. ${optText}`;
+            btn.addEventListener('click', () => {
+              if (quizAnswers[qIdx] !== null) return;
+              quizAnswers[qIdx] = oIdx;
+              renderQuiz();
+            });
+            optGrid.appendChild(btn);
+          });
+
+          card.appendChild(optGrid);
+
+          if (chosen !== null) {
+            const fb = document.createElement('div');
+            const correct = chosen === item.answer;
+            fb.className = `mt-3 text-xs sm:text-sm p-2.5 rounded-lg ${correct ? 'bg-emerald-100/70 text-emerald-900' : 'bg-rose-100/70 text-rose-900'}`;
+            fb.textContent = `${correct ? '✅ 答對了！' : '❌ 再想想看：'}${item.explain}`;
+            card.appendChild(fb);
+          }
+
+          container.appendChild(card);
+        });
+
+        scoreEl.textContent = score;
+      }
+
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        quizAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
+        renderQuiz();
+      });
+
+      // ===== Init =====
+      updateUI();
+      renderQuiz();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
