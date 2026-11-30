@@ -1,0 +1,2804 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>互動模擬星座盤｜四季的星空與尋找北極星</title>
+  <style>
+    :root {
+      --bg: #f0f6fc;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(110deg, #0f172a 0%, #1e3a8a 52%, #312e81 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link,
+    .nav-btn {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .nav-link {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e0f2fe;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    /* Simulation Grid */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .planisphere-stage {
+      background: radial-gradient(circle at center, #0f1e3a 0%, #070e1f 70%, #030712 100%);
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 620px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    #planisphereCanvas {
+      cursor: grab;
+    }
+
+    #planisphereCanvas:active {
+      cursor: grabbing;
+    }
+
+    .stage-footer {
+      padding: 10px 16px;
+      background: var(--surface-soft);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Controls */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .season-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .season-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .season-btn {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 9px 8px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .season-btn.spring { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .season-btn.summer { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .season-btn.autumn { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+    .season-btn.winter { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+
+    .season-btn:hover { transform: translateY(-1px); filter: brightness(0.97); }
+    .season-btn.active { box-shadow: 0 0 0 2.5px #2563eb; transform: translateY(-1px); }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .pill-blue { background: var(--primary-soft); color: var(--primary-dark); }
+    .pill-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .pill-amber { background: var(--amber-soft); color: #92400e; }
+    .pill-emerald { background: var(--emerald-soft); color: #065f46; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+
+    #dateSlider {
+      background: linear-gradient(90deg, #60a5fa 0%, #34d399 28%, #fbbf24 53%, #fb923c 78%, #60a5fa 100%);
+    }
+
+    #timeSlider {
+      background: linear-gradient(90deg, #1e293b 0%, #312e81 20%, #f59e0b 32%, #38bdf8 50%, #f97316 74%, #1e1b4b 88%, #0f172a 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #2563eb;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #2563eb;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: #e2e8f0; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-amber {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-amber:hover { background: #d97706; }
+
+    .facing-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .facing-btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .facing-btn:hover { background: #e2e8f0; }
+    .facing-btn.active {
+      background: #1e3a8a;
+      border-color: #1e3a8a;
+      color: #ffffff;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+      font-size: 0.84rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .check-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .info-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .info-box h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-box p {
+      font-size: 0.87rem;
+      color: #334155;
+    }
+
+    .const-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .const-chip {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #1d4ed8;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .const-chip:hover,
+    .const-chip.selected {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .selected-detail {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(147, 197, 253, 0.55);
+      font-size: 0.84rem;
+      color: #1e293b;
+    }
+
+    /* Polaris Tab */
+    .polaris-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .polaris-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .polaris-stage {
+      background: radial-gradient(circle at center, #111c3d 0%, #070d20 72%, #020617 100%);
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 520px;
+      position: relative;
+    }
+
+    .step-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      transition: all 0.16s ease;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .step-card:hover { border-color: #93c5fd; background: #eff6ff; }
+    .step-card.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.14);
+    }
+
+    .step-card strong {
+      display: block;
+      font-size: 0.9rem;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .step-card span {
+      font-size: 0.82rem;
+      color: #475569;
+    }
+
+    /* Knowledge Tab */
+    .knowledge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .k-card {
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .k-card.spring { background: #ecfdf5; border-color: #a7f3d0; }
+    .k-card.summer { background: #fffbeb; border-color: #fde68a; }
+    .k-card.autumn { background: #fff7ed; border-color: #fed7aa; }
+    .k-card.winter { background: #eff6ff; border-color: #bfdbfe; }
+
+    .k-card h3 { font-size: 1.05rem; font-weight: 800; }
+    .k-card p { font-size: 0.88rem; color: #334155; }
+
+    .callout {
+      border-left: 4px solid #2563eb;
+      background: #eff6ff;
+      padding: 14px 16px;
+      border-radius: 0 12px 12px 0;
+      font-size: 0.92rem;
+      color: #1e293b;
+    }
+
+    .callout.amber {
+      border-left-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .step-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .step-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    /* Quiz Tab */
+    .quiz-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .quiz-item {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-q {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 580px) {
+      .quiz-opts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quiz-opt {
+      font-family: inherit;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: #60a5fa;
+      background: #eff6ff;
+    }
+
+    .quiz-opt.correct {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+      font-weight: 800;
+    }
+
+    .quiz-opt.wrong {
+      background: #fff1f2;
+      border-color: #f43f5e;
+      color: #9f1239;
+      font-weight: 800;
+    }
+
+    .quiz-opt.muted {
+      opacity: 0.55;
+    }
+
+    .quiz-fb {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .quiz-fb.ok { background: #d1fae5; color: #065f46; }
+    .quiz-fb.no { background: #ffe4e6; color: #9f1239; }
+
+    .practice-banner {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">✨</div>
+        <div>
+          <h1>互動模擬星座盤</h1>
+          <p>國小五上自然｜四季的星空、星座盤操作與尋找北極星（台灣北緯 23.5°）</p>
+        </div>
+      </div>
+
+      <nav aria-label="主要功能切換">
+        <a href="../index.html" class="nav-link">🏠 回教具首頁</a>
+        <button id="tabPlanisphereBtn" type="button" class="nav-btn active">✨ 互動星座盤</button>
+        <button id="tabPolarisBtn" type="button" class="nav-btn">🧭 尋找北極星</button>
+        <button id="tabKnowledgeBtn" type="button" class="nav-btn">📖 知識庫</button>
+        <button id="tabQuizBtn" type="button" class="nav-btn">🎯 隨堂挑戰</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: Interactive Planisphere -->
+    <section id="planisphereView">
+      <div class="sim-grid">
+        <!-- Left: Interactive Planisphere Canvas -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>🌌</span> 台灣專用互動星座盤（直接拖曳中圈「日期轉盤」旋轉星空）
+            </div>
+            <span id="skyStatusPill" class="pill pill-indigo">🌙 夜晚觀星時刻</span>
+          </div>
+          <div class="planisphere-stage" id="planisphereContainer">
+            <canvas id="planisphereCanvas"></canvas>
+          </div>
+          <div class="stage-footer">
+            <span>操作提示：將<strong>日期</strong>對準<strong>時間</strong>；點擊視窗裡的星座或亮星可查看介紹。</span>
+            <span id="facingHint" class="pill pill-blue">目前視角：面向北方（北在最下方對著自己）</span>
+          </div>
+        </div>
+
+        <!-- Right: Controls & Readouts -->
+        <div class="stack">
+          <!-- Quick Seasons + Sliders -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span>🎛️</span> 日期、時間與四季星空切換</div>
+              <span id="dateTimeReadout" class="pill pill-blue">7月20日 21:00</span>
+            </div>
+            <div class="card-body stack">
+              <div class="season-row">
+                <button type="button" class="season-btn spring" data-month="4" data-day="20" data-hour="21">🌸 春季星空<br><small>4/20 21時</small></button>
+                <button type="button" class="season-btn summer active" data-month="7" data-day="20" data-hour="21">☀️ 夏季星空<br><small>7/20 21時</small></button>
+                <button type="button" class="season-btn autumn" data-month="10" data-day="20" data-hour="21">🍁 秋季星空<br><small>10/20 21時</small></button>
+                <button type="button" class="season-btn winter" data-month="1" data-day="20" data-hour="21">❄️ 冬季星空<br><small>1/20 21時</small></button>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>📅 觀測日期（對準外圈時間刻度）</span>
+                  <span id="dateOnlyBadge" class="pill pill-emerald">7月20日</span>
+                </div>
+                <input id="dateSlider" type="range" min="0" max="364" step="1" value="200" aria-label="觀測日期" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>🕒 觀測時間（觀察一晚星星東升西落）</span>
+                  <span id="timeOnlyBadge" class="pill pill-amber">21:00（晚上9點）</span>
+                </div>
+                <input id="timeSlider" type="range" min="0" max="1425" step="15" value="1260" aria-label="觀測時間" />
+              </div>
+
+              <div class="btn-row">
+                <button id="playNightBtn" type="button" class="btn btn-primary">▶ 播放一夜星空轉動</button>
+                <button id="stepHourBtn" type="button" class="btn">+1 小時</button>
+                <button id="stepMonthBtn" type="button" class="btn">+1 個月</button>
+                <button id="nowBtn" type="button" class="btn">目前時間</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Orientation & Display Toggles -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span>🧭</span> 模擬實地觀星：你要面向哪個方向？</div>
+            </div>
+            <div class="card-body stack">
+              <div class="facing-group" id="facingButtons">
+                <button type="button" class="facing-btn active" data-rot="0">面向南方（標準）</button>
+                <button type="button" class="facing-btn" data-rot="180">面向北方</button>
+                <button type="button" class="facing-btn" data-rot="270">面向東方</button>
+                <button type="button" class="facing-btn" data-rot="90">面向西方</button>
+              </div>
+              <div style="font-size:0.78rem; color:#64748b;">
+                💡 課本口訣：<strong>面向哪個方向觀星，就把星座盤的哪個字轉到最下面對著自己</strong>，再高舉過頭對照天空！
+              </div>
+
+              <div class="check-grid" style="padding-top:8px; border-top:1px solid #f1f5f9;">
+                <label class="check-item"><input id="chkLines" type="checkbox" checked /> 顯示星座連線與名稱</label>
+                <label class="check-item"><input id="chkAsterisms" type="checkbox" checked /> 顯示四季大三角／四邊形</label>
+                <label class="check-item"><input id="chkPolarisGuide" type="checkbox" /> 顯示「找北極星」連線</label>
+                <label class="check-item"><input id="chkMilkyWay" type="checkbox" checked /> 顯示銀河與背景微星</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Sky Explanation & Selected Constellation -->
+          <div class="info-box">
+            <h3>
+              <span id="visibleSummaryTitle">☀️ 目前星空觀測重點</span>
+              <span id="polarisTipBadge" class="pill pill-amber">推薦用北斗七星找北極星</span>
+            </h3>
+            <p id="visibleSummaryDesc">正在計算目前可見星座...</p>
+            <div class="const-chips" id="visibleConstChips"></div>
+            <div class="selected-detail" id="selectedDetail">
+              點擊上方星座標籤或直接點星空中的星座，即可查看代表亮星與辨認口訣！
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Find Polaris Interactive Lab -->
+    <section id="polarisView" class="hidden">
+      <div class="polaris-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span>🧭</span> 北方星空實戰：北斗七星 &amp; 仙后座繞著北極星轉</div>
+            <span id="polarisModePill" class="pill pill-blue">示範教學模式</span>
+          </div>
+          <div class="polaris-stage" id="polarisContainer">
+            <canvas id="polarisCanvas"></canvas>
+          </div>
+          <div class="stage-footer">
+            <span>觀察重點：不管怎麼旋轉，<strong>北極星位置幾乎不動</strong>，周圍星星都以<strong>逆時針</strong>方向繞著它轉！</span>
+            <button id="togglePolarisSpinBtn" type="button" class="btn btn-primary" style="padding:5px 12px; font-size:0.8rem;">▶ 播放逆時針旋轉</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span>🔍</span> 選擇尋找方法（或進行隨機角度實戰測驗）</div>
+            </div>
+            <div class="card-body stack">
+              <div class="btn-row">
+                <button id="methodDipperBtn" type="button" class="btn btn-primary">🥄 春夏：北斗七星法</button>
+                <button id="methodCassBtn" type="button" class="btn">👑 秋冬：仙后座法</button>
+                <button id="practicePolarisBtn" type="button" class="btn btn-amber">🎯 隨堂找星挑戰</button>
+              </div>
+
+              <div id="polarisPracticeBanner" class="practice-banner hidden">
+                <span id="practicePromptText">請在左側北方星空中，直接點擊你認為是「北極星」的那顆星！</span>
+                <button id="nextPracticeBtn" type="button" class="btn" style="padding:4px 10px; font-size:0.78rem;">換一個角度</button>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>🔄 手動旋轉北方星空角度（觀察不同季節／時間）</span>
+                  <span id="polarisAngleBadge" class="pill pill-indigo">春季晚上 9 點</span>
+                </div>
+                <input id="polarisAngleSlider" type="range" min="0" max="360" step="1" value="35" aria-label="北方星空旋轉角度" />
+              </div>
+
+              <div id="polarisStepsWrap" class="stack" style="gap:8px;">
+                <button type="button" class="step-card active" data-step="1">
+                  <strong>步驟 1：找到指標星座形狀</strong>
+                  <span id="step1Desc">先在北方天空找到像大湯匙的「北斗七星」（由 7 顆亮星組成）。</span>
+                </button>
+                <button type="button" class="step-card" data-step="2">
+                  <strong>步驟 2：連接指標星</strong>
+                  <span id="step2Desc">把湯匙前端「勺口」的兩顆星（天璇 → 天樞）連成一條線。</span>
+                </button>
+                <button type="button" class="step-card" data-step="3">
+                  <strong>步驟 3：往勺口方向延伸 5 倍距離</strong>
+                  <span id="step3Desc">將這兩顆星的距離，朝勺口開口方向延伸 5 倍（1→2→3→4→5）。</span>
+                </button>
+                <button type="button" class="step-card" data-step="4">
+                  <strong>步驟 4：鎖定北極星、辨別正北方！</strong>
+                  <span id="step4Desc">遇見的那顆中等亮度星星就是「北極星」，面對它就是正北方！</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Knowledge Base -->
+    <section id="knowledgeView" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>📖</span> 知識庫：星座盤原理與四季代表星空</div>
+        </div>
+        <div class="card-body stack" style="gap:18px;">
+          <div class="callout">
+            <strong>🤔 為什麼星座盤的「東」在左邊、「西」在右邊，跟一般地圖相反？</strong><br />
+            一般地圖是放在桌上「<strong>低頭往下看</strong>」地面；星座盤是要<strong>高舉過頭、仰頭往上看</strong>天空！當你面向北方把星座盤舉到頭頂時，盤面上的「東」就會剛好對準真正的東方，「西」也會對準真正的西方。
+          </div>
+
+          <div>
+            <h3 style="font-size:1rem; font-weight:800; color:#0f172a;">🔧 使用星座盤 4 步驟口訣</h3>
+            <div class="step-list">
+              <div class="step-box">
+                <div class="step-num">1</div>
+                <div style="font-weight:800; font-size:0.9rem;">轉盤對準日期與時間</div>
+                <p style="font-size:0.84rem; color:#475569; margin-top:4px;">轉動內圈日期盤，將觀測當天的<strong>月、日</strong>對準外圈的<strong>時刻</strong>。</p>
+              </div>
+              <div class="step-box">
+                <div class="step-num">2</div>
+                <div style="font-weight:800; font-size:0.9rem;">決定觀測方位</div>
+                <p style="font-size:0.84rem; color:#475569; margin-top:4px;">用指北針找出方向；面向北方就讓「北」在最下方對著自己，面向南方就讓「南」在最下方。</p>
+              </div>
+              <div class="step-box">
+                <div class="step-num">3</div>
+                <div style="font-weight:800; font-size:0.9rem;">高舉過頭對照星空</div>
+                <p style="font-size:0.84rem; color:#475569; margin-top:4px;">將星座盤舉高過頭、星圖朝下，視窗中呈現的就是此刻頭頂上方的星空。</p>
+              </div>
+              <div class="step-box">
+                <div class="step-num">4</div>
+                <div style="font-weight:800; font-size:0.9rem;">使用紅光手電筒</div>
+                <p style="font-size:0.84rem; color:#475569; margin-top:4px;">夜間看星座盤可用紅色玻璃紙包住手電筒，既能看清盤面，又不會讓眼睛失去看暗星的能力。</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="font-size:1rem; font-weight:800; color:#0f172a;">🌟 四季星空代表星座與幾何圖形（晚上 9 點最容易觀察）</h3>
+            <div class="knowledge-grid">
+              <div class="k-card spring">
+                <div>
+                  <h3 style="color:#065f46;">🌸 春季星空</h3>
+                  <p style="margin-top:6px;"><strong>代表星座</strong>：大熊座（北斗七星）、獅子座、牧夫座、室女座</p>
+                  <p style="margin-top:4px;"><strong>必背指標</strong>：<strong>春季大曲線</strong>（北斗斗柄 → 大角星 → 角宿一）與<strong>春季大三角</strong>。</p>
+                </div>
+                <button type="button" class="btn jump-season-btn" data-month="4" data-day="20" data-hour="21" style="margin-top:8px; justify-content:center;">在星座盤中查看 →</button>
+              </div>
+              <div class="k-card summer">
+                <div>
+                  <h3 style="color:#92400e;">☀️ 夏季星空</h3>
+                  <p style="margin-top:6px;"><strong>代表星座</strong>：天琴座、天鷹座、天鵝座、天蠍座</p>
+                  <p style="margin-top:4px;"><strong>必背指標</strong>：<strong>夏季大三角</strong>（織女星、牛郎星、天津四）高掛頭頂，南方有火紅的心宿二。</p>
+                </div>
+                <button type="button" class="btn jump-season-btn" data-month="7" data-day="20" data-hour="21" style="margin-top:8px; justify-content:center;">在星座盤中查看 →</button>
+              </div>
+              <div class="k-card autumn">
+                <div>
+                  <h3 style="color:#9a3412;">🍁 秋季星空</h3>
+                  <p style="margin-top:6px;"><strong>代表星座</strong>：飛馬座、仙后座、仙女座、南魚座</p>
+                  <p style="margin-top:4px;"><strong>必背指標</strong>：<strong>秋季四邊形</strong>（飛馬座主體）與北方高掛的 <strong>W 字形仙后座</strong>。</p>
+                </div>
+                <button type="button" class="btn jump-season-btn" data-month="10" data-day="20" data-hour="21" style="margin-top:8px; justify-content:center;">在星座盤中查看 →</button>
+              </div>
+              <div class="k-card winter">
+                <div>
+                  <h3 style="color:#1e40af;">❄️ 冬季星空</h3>
+                  <p style="margin-top:6px;"><strong>代表星座</strong>：獵戶座、大犬座、小犬座、金牛座、雙子座</p>
+                  <p style="margin-top:4px;"><strong>必背指標</strong>：<strong>冬季大三角</strong>（參宿四、天狼星、南河三）與獵戶座腰帶三星，全天亮星最多！</p>
+                </div>
+                <button type="button" class="btn jump-season-btn" data-month="1" data-day="20" data-hour="21" style="margin-top:8px; justify-content:center;">在星座盤中查看 →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout amber">
+            <strong>🔄 星星移動規律總整理（段考最愛考！）</strong><br />
+            1. <strong>同一個晚上</strong>（地球自轉造成）：星星由<strong>東邊升起、西邊落下</strong>；面向北方觀察，星星繞著北極星做<strong>逆時針</strong>旋轉。<br />
+            2. <strong>不同季節的同一時刻</strong>（地球公轉造成）：例如每個月的晚上 9 點，同一個星座的位置會逐漸往<strong>西方</strong>移動，直到隔年同一天回到相同位置。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Quiz -->
+    <section id="quizView" class="hidden">
+      <div class="card quiz-wrap">
+        <div class="card-header">
+          <div class="card-title"><span>🎯</span> 隨堂互動挑戰：四季星空與星座盤操作</div>
+          <span class="pill pill-blue">得分：<span id="quizScore">0</span> / <span id="quizTotal">6</span></span>
+        </div>
+        <div class="card-body">
+          <div id="quizContainer"></div>
+          <div class="btn-row" style="justify-content:space-between; padding-top:12px; border-top:1px solid #e2e8f0;">
+            <button id="resetQuizBtn" type="button" class="btn">🔄 重新作答</button>
+            <button id="backPlanisphereBtn" type="button" class="btn btn-primary">回到互動星座盤</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // ===== Astronomical Data (Accurate J2000 RA in hours, Dec in degrees) =====
+      const LAT_DEG = 23.5; // Taiwan (Tropic of Cancer)
+      const LAT_RAD = (LAT_DEG * Math.PI) / 180;
+      const MAX_POLAR_DEG = 148; // covers down to -58° declination
+
+      // Color helper by spectral class
+      const STAR_COLORS = {
+        B: '#bfdbfe', // blue-white
+        A: '#f8fafc', // white
+        F: '#fef9c3', // yellow-white
+        G: '#fde047', // yellow
+        K: '#fdba74', // orange
+        M: '#fca5a5'  // red-orange
+      };
+
+      // Key stars & constellations taught in Taiwan elementary science
+      const CONSTELLATIONS = [
+        {
+          id: 'umi',
+          name: '小熊座',
+          season: 'all',
+          seasonLabel: '全年北方',
+          tip: '尾巴尖端就是幾乎不動的「北極星」，指示正北方。',
+          stars: [
+            { id: 'polaris', name: '北極星', ra: 2.53, dec: 89.26, mag: 2.0, sp: 'F', major: true },
+            { id: 'umi2', ra: 17.54, dec: 86.59, mag: 4.3, sp: 'A' },
+            { id: 'umi3', ra: 16.77, dec: 82.04, mag: 4.2, sp: 'G' },
+            { id: 'umi4', ra: 15.73, dec: 77.79, mag: 4.3, sp: 'A' },
+            { id: 'umi5', ra: 14.85, dec: 74.16, mag: 2.1, sp: 'K' },
+            { id: 'umi6', ra: 15.35, dec: 71.83, mag: 3.0, sp: 'A' },
+            { id: 'umi7', ra: 16.29, dec: 75.76, mag: 5.0, sp: 'A' }
+          ],
+          lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]
+        },
+        {
+          id: 'uma',
+          name: '大熊座（北斗七星）',
+          shortName: '北斗七星',
+          season: 'spring',
+          seasonLabel: '春、夏明顯',
+          tip: '形狀像一支大湯匙！將勺口「天璇→天樞」延伸 5 倍距離就能找到北極星。',
+          stars: [
+            { id: 'dubhe', name: '天樞', ra: 11.06, dec: 61.75, mag: 1.8, sp: 'K', major: true },
+            { id: 'merak', name: '天璇', ra: 11.03, dec: 56.38, mag: 2.4, sp: 'A', major: true },
+            { id: 'phecda', name: '天璣', ra: 11.90, dec: 53.69, mag: 2.4, sp: 'A' },
+            { id: 'megrez', name: '天權', ra: 12.26, dec: 57.03, mag: 3.3, sp: 'A' },
+            { id: 'alioth', name: '玉衡', ra: 12.90, dec: 55.96, mag: 1.8, sp: 'A' },
+            { id: 'mizar', name: '開陽', ra: 13.40, dec: 54.93, mag: 2.2, sp: 'A' },
+            { id: 'alkaid', name: '搖光', ra: 13.79, dec: 49.31, mag: 1.9, sp: 'B', major: true }
+          ],
+          lines: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]]
+        },
+        {
+          id: 'cas',
+          name: '仙后座',
+          season: 'autumn',
+          seasonLabel: '秋、冬明顯',
+          tip: '5 顆亮星排成英文字母 W（或 M）形！外側兩邊延長交點連往中間星，再延伸 5 倍即為北極星。',
+          stars: [
+            { id: 'caph', name: '王良一', ra: 0.15, dec: 59.15, mag: 2.3, sp: 'F' },
+            { id: 'schedar', name: '王良四', ra: 0.68, dec: 56.54, mag: 2.2, sp: 'K', major: true },
+            { id: 'gamma_cas', name: '策', ra: 0.95, dec: 60.72, mag: 2.2, sp: 'B', major: true },
+            { id: 'ruchbah', name: '閣道三', ra: 1.43, dec: 60.24, mag: 2.7, sp: 'A' },
+            { id: 'segin', name: '閣道二', ra: 1.91, dec: 63.67, mag: 3.4, sp: 'B' }
+          ],
+          lines: [[0,1],[1,2],[2,3],[3,4]]
+        },
+        {
+          id: 'leo',
+          name: '獅子座',
+          season: 'spring',
+          seasonLabel: '春季代表',
+          tip: '頭部像一個反過來的問號「？」（鐮刀形），亮星「軒轅十四」在獅心，「五帝座一」在獅尾。',
+          stars: [
+            { id: 'regulus', name: '軒轅十四', ra: 10.14, dec: 11.97, mag: 1.4, sp: 'B', major: true },
+            { id: 'eta_leo', ra: 10.12, dec: 16.76, mag: 3.5, sp: 'A' },
+            { id: 'algieba', ra: 10.33, dec: 19.84, mag: 2.0, sp: 'K' },
+            { id: 'adhafera', ra: 10.28, dec: 23.42, mag: 3.4, sp: 'F' },
+            { id: 'rasalas', ra: 9.88, dec: 26.01, mag: 3.9, sp: 'K' },
+            { id: 'eps_leo', ra: 9.76, dec: 23.77, mag: 3.0, sp: 'G' },
+            { id: 'zosma', ra: 11.24, dec: 20.52, mag: 2.6, sp: 'A' },
+            { id: 'chertan', ra: 11.24, dec: 15.43, mag: 3.3, sp: 'A' },
+            { id: 'denebola', name: '五帝座一', ra: 11.82, dec: 14.57, mag: 2.1, sp: 'A', major: true }
+          ],
+          lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,8],[8,7],[7,0],[6,7]]
+        },
+        {
+          id: 'boo',
+          name: '牧夫座',
+          season: 'spring',
+          seasonLabel: '春季代表',
+          tip: '形狀像風箏或領帶！底端最亮的橙色巨星「大角星」是春季大曲線的第一站。',
+          stars: [
+            { id: 'arcturus', name: '大角星', ra: 14.26, dec: 19.18, mag: -0.05, sp: 'K', major: true },
+            { id: 'eps_boo', ra: 14.75, dec: 27.07, mag: 2.4, sp: 'K' },
+            { id: 'delta_boo', ra: 15.26, dec: 33.31, mag: 3.5, sp: 'G' },
+            { id: 'nekkar', ra: 15.03, dec: 40.39, mag: 3.5, sp: 'G' },
+            { id: 'seginus', ra: 14.53, dec: 38.31, mag: 3.0, sp: 'A' },
+            { id: 'rho_boo', ra: 14.53, dec: 30.37, mag: 3.6, sp: 'K' },
+            { id: 'eta_boo', ra: 13.91, dec: 18.40, mag: 2.7, sp: 'G' }
+          ],
+          lines: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6]]
+        },
+        {
+          id: 'vir',
+          name: '室女座',
+          season: 'spring',
+          seasonLabel: '春季代表',
+          tip: '沿著春季大曲線往下延伸，就能找到閃耀藍白光芒的「角宿一」。',
+          stars: [
+            { id: 'spica', name: '角宿一', ra: 13.42, dec: -11.16, mag: 1.0, sp: 'B', major: true },
+            { id: 'porrima', ra: 12.69, dec: -1.45, mag: 2.7, sp: 'F' },
+            { id: 'auva', ra: 12.93, dec: 3.40, mag: 3.4, sp: 'M' },
+            { id: 'vindemiatrix', ra: 13.04, dec: 10.96, mag: 2.8, sp: 'G' },
+            { id: 'heze', ra: 13.58, dec: -0.60, mag: 3.4, sp: 'A' },
+            { id: 'zaniah', ra: 12.33, dec: -0.67, mag: 3.9, sp: 'A' }
+          ],
+          lines: [[0,4],[4,2],[2,3],[2,1],[1,5],[0,1]]
+        },
+        {
+          id: 'lyr',
+          name: '天琴座',
+          season: 'summer',
+          seasonLabel: '夏季代表',
+          tip: '「織女星」搭配旁邊 4 顆星組成的小平行四邊形，是夏季大三角最亮的頂點！',
+          stars: [
+            { id: 'vega', name: '織女星', ra: 18.62, dec: 38.78, mag: 0.03, sp: 'A', major: true },
+            { id: 'eps_lyr', ra: 18.74, dec: 39.67, mag: 4.0, sp: 'A' },
+            { id: 'zeta_lyr', ra: 18.75, dec: 37.60, mag: 4.3, sp: 'A' },
+            { id: 'beta_lyr', ra: 18.83, dec: 33.36, mag: 3.5, sp: 'B' },
+            { id: 'gamma_lyr', ra: 18.98, dec: 32.69, mag: 3.2, sp: 'B' },
+            { id: 'delta_lyr', ra: 18.91, dec: 36.90, mag: 4.3, sp: 'M' }
+          ],
+          lines: [[0,1],[0,2],[2,3],[3,4],[4,5],[5,2]]
+        },
+        {
+          id: 'aql',
+          name: '天鷹座',
+          season: 'summer',
+          seasonLabel: '夏季代表',
+          tip: '「牛郎星」兩旁各有一顆較暗的星陪著（俗稱扁擔星），隔著銀河與織女星相望。',
+          stars: [
+            { id: 'altair', name: '牛郎星', ra: 19.85, dec: 8.87, mag: 0.77, sp: 'A', major: true },
+            { id: 'tarazed', ra: 19.77, dec: 10.61, mag: 2.7, sp: 'K' },
+            { id: 'alshain', ra: 19.92, dec: 6.41, mag: 3.7, sp: 'G' },
+            { id: 'delta_aql', ra: 19.42, dec: 3.11, mag: 3.4, sp: 'F' },
+            { id: 'zeta_aql', ra: 19.09, dec: 13.86, mag: 3.0, sp: 'A' },
+            { id: 'theta_aql', ra: 20.19, dec: -0.82, mag: 3.2, sp: 'B' },
+            { id: 'lambda_aql', ra: 19.10, dec: -4.88, mag: 3.4, sp: 'B' }
+          ],
+          lines: [[1,0],[0,2],[0,3],[3,4],[3,5],[3,6]]
+        },
+        {
+          id: 'cyg',
+          name: '天鵝座',
+          season: 'summer',
+          seasonLabel: '夏季代表',
+          tip: '展翅飛在銀河上的大十字架（北十字），尾巴最亮的「天津四」是夏季大三角第三個頂點。',
+          stars: [
+            { id: 'deneb', name: '天津四', ra: 20.69, dec: 45.28, mag: 1.25, sp: 'A', major: true },
+            { id: 'sadr', ra: 20.37, dec: 40.26, mag: 2.2, sp: 'F' },
+            { id: 'albireo', name: '輦道增七', ra: 19.51, dec: 27.96, mag: 3.1, sp: 'K' },
+            { id: 'gienah_cyg', ra: 20.77, dec: 33.97, mag: 2.5, sp: 'K' },
+            { id: 'delta_cyg', ra: 19.75, dec: 45.13, mag: 2.9, sp: 'B' }
+          ],
+          lines: [[0,1],[1,2],[4,1],[1,3]]
+        },
+        {
+          id: 'sco',
+          name: '天蠍座',
+          season: 'summer',
+          seasonLabel: '夏季代表',
+          tip: '夏季南方天空最搶眼的 S 形大鉤子！火紅色的「心宿二」代表蠍子心臟。',
+          stars: [
+            { id: 'graffias', ra: 16.09, dec: -19.81, mag: 2.6, sp: 'B' },
+            { id: 'dschubba', ra: 16.01, dec: -22.62, mag: 2.3, sp: 'B' },
+            { id: 'pi_sco', ra: 15.98, dec: -26.11, mag: 2.9, sp: 'B' },
+            { id: 'antares', name: '心宿二', ra: 16.49, dec: -26.43, mag: 1.0, sp: 'M', major: true },
+            { id: 'tau_sco', ra: 16.60, dec: -28.22, mag: 2.8, sp: 'B' },
+            { id: 'eps_sco', ra: 16.84, dec: -34.29, mag: 2.3, sp: 'K' },
+            { id: 'zeta_sco', ra: 16.91, dec: -42.36, mag: 3.6, sp: 'K' },
+            { id: 'sargas', ra: 17.62, dec: -43.00, mag: 1.9, sp: 'F' },
+            { id: 'shaula', name: '尾宿八', ra: 17.56, dec: -37.10, mag: 1.6, sp: 'B', major: true }
+          ],
+          lines: [[0,1],[1,2],[1,3],[3,4],[4,5],[5,6],[6,7],[7,8]]
+        },
+        {
+          id: 'peg',
+          name: '飛馬座',
+          season: 'autumn',
+          seasonLabel: '秋季代表',
+          tip: '秋季天空亮星較少，最醒目的就是高掛頭頂的大方框「秋季四邊形」！',
+          stars: [
+            { id: 'markab', name: '室宿一', ra: 23.08, dec: 15.21, mag: 2.5, sp: 'B', major: true },
+            { id: 'scheat', name: '室宿二', ra: 23.06, dec: 28.08, mag: 2.4, sp: 'M', major: true },
+            { id: 'algenib', name: '壁宿一', ra: 0.22, dec: 15.18, mag: 2.8, sp: 'B', major: true },
+            { id: 'alpheratz', name: '壁宿二', ra: 0.14, dec: 29.09, mag: 2.1, sp: 'B', major: true },
+            { id: 'enif', ra: 21.74, dec: 9.88, mag: 2.4, sp: 'K' },
+            { id: 'homam', ra: 22.69, dec: 10.83, mag: 3.4, sp: 'B' }
+          ],
+          lines: [[0,1],[1,3],[3,2],[2,0],[0,5],[5,4]]
+        },
+        {
+          id: 'and',
+          name: '仙女座',
+          season: 'autumn',
+          seasonLabel: '秋季代表',
+          tip: '從秋季四邊形東北角「壁宿二」往東延伸出兩排星鏈，附近還有著名的仙女座大星系。',
+          stars: [
+            { id: 'and_a', ra: 0.14, dec: 29.09, mag: 2.1, sp: 'B' },
+            { id: 'delta_and', ra: 0.66, dec: 30.86, mag: 3.3, sp: 'K' },
+            { id: 'mirach', name: '奎宿九', ra: 1.16, dec: 35.62, mag: 2.1, sp: 'M' },
+            { id: 'almach', name: '天大將軍一', ra: 2.06, dec: 42.33, mag: 2.1, sp: 'K' }
+          ],
+          lines: [[0,1],[1,2],[2,3]]
+        },
+        {
+          id: 'psa',
+          name: '南魚座',
+          season: 'autumn',
+          seasonLabel: '秋季代表',
+          tip: '秋季南方天空最孤獨明亮的一等星「北落師門」就屬於南魚座！',
+          stars: [
+            { id: 'fomalhaut', name: '北落師門', ra: 22.96, dec: -29.62, mag: 1.16, sp: 'A', major: true },
+            { id: 'eps_psa', ra: 22.68, dec: -27.04, mag: 4.2, sp: 'B' },
+            { id: 'delta_psa', ra: 22.93, dec: -32.54, mag: 4.2, sp: 'G' }
+          ],
+          lines: [[0,1],[0,2]]
+        },
+        {
+          id: 'ori',
+          name: '獵戶座',
+          season: 'winter',
+          seasonLabel: '冬季代表',
+          tip: '冬季夜空主角！中間三顆排成直線的「腰帶三星」超好認，左上橘紅「參宿四」、右下藍白「參宿七」。',
+          stars: [
+            { id: 'betelgeuse', name: '參宿四', ra: 5.92, dec: 7.41, mag: 0.5, sp: 'M', major: true },
+            { id: 'bellatrix', name: '參宿五', ra: 5.42, dec: 6.35, mag: 1.6, sp: 'B' },
+            { id: 'mintaka', ra: 5.53, dec: -0.30, mag: 2.2, sp: 'B' },
+            { id: 'alnilam', name: '腰帶三星', ra: 5.60, dec: -1.20, mag: 1.7, sp: 'B' },
+            { id: 'alnitak', ra: 5.68, dec: -1.94, mag: 1.7, sp: 'B' },
+            { id: 'saiph', name: '參宿六', ra: 5.80, dec: -9.67, mag: 2.1, sp: 'B' },
+            { id: 'rigel', name: '參宿七', ra: 5.24, dec: -8.20, mag: 0.13, sp: 'B', major: true }
+          ],
+          lines: [[0,1],[1,2],[2,3],[3,4],[4,0],[2,6],[4,5],[6,5]]
+        },
+        {
+          id: 'cma',
+          name: '大犬座',
+          season: 'winter',
+          seasonLabel: '冬季代表',
+          tip: '沿著獵戶座腰帶三星往東南延長，就會遇見全夜空最亮的恆星——「天狼星」！',
+          stars: [
+            { id: 'sirius', name: '天狼星', ra: 6.75, dec: -16.72, mag: -1.46, sp: 'A', major: true },
+            { id: 'mirzam', ra: 6.38, dec: -17.96, mag: 2.0, sp: 'B' },
+            { id: 'wezen', ra: 7.14, dec: -26.39, mag: 1.8, sp: 'F' },
+            { id: 'adhara', ra: 6.98, dec: -28.97, mag: 1.5, sp: 'B' },
+            { id: 'aludra', ra: 7.40, dec: -29.30, mag: 2.5, sp: 'B' }
+          ],
+          lines: [[1,0],[0,2],[2,3],[2,4]]
+        },
+        {
+          id: 'cmi',
+          name: '小犬座',
+          season: 'winter',
+          seasonLabel: '冬季代表',
+          tip: '雖然只有兩顆主要亮星，但「南河三」非常明亮，與參宿四、天狼星合稱「冬季大三角」。',
+          stars: [
+            { id: 'procyon', name: '南河三', ra: 7.65, dec: 5.22, mag: 0.34, sp: 'F', major: true },
+            { id: 'gomeisa', ra: 7.45, dec: 8.29, mag: 2.9, sp: 'B' }
+          ],
+          lines: [[0,1]]
+        },
+        {
+          id: 'tau',
+          name: '金牛座',
+          season: 'winter',
+          seasonLabel: '冬季代表',
+          tip: '沿著獵戶座腰帶往西北方向延伸，可見橘紅色的「畢宿五」與 V 字形牛臉！',
+          stars: [
+            { id: 'aldebaran', name: '畢宿五', ra: 4.60, dec: 16.51, mag: 0.85, sp: 'K', major: true },
+            { id: 'elnath', ra: 5.44, dec: 28.61, mag: 1.7, sp: 'B' },
+            { id: 'zeta_tau', ra: 5.63, dec: 21.14, mag: 3.0, sp: 'B' },
+            { id: 'gamma_tau', ra: 4.33, dec: 15.63, mag: 3.6, sp: 'K' },
+            { id: 'eps_tau', ra: 4.48, dec: 19.18, mag: 3.5, sp: 'K' }
+          ],
+          lines: [[1,4],[4,3],[3,0],[0,2]]
+        },
+        {
+          id: 'gem',
+          name: '雙子座',
+          season: 'winter',
+          seasonLabel: '冬季代表',
+          tip: '兩顆並肩閃耀的兄弟亮星「北河二」與「北河三」，像一對雙胞胎高掛冬季夜空。',
+          stars: [
+            { id: 'castor', name: '北河二', ra: 7.58, dec: 31.89, mag: 1.6, sp: 'A', major: true },
+            { id: 'pollux', name: '北河三', ra: 7.76, dec: 28.03, mag: 1.14, sp: 'K', major: true },
+            { id: 'alhena', ra: 6.63, dec: 16.40, mag: 1.9, sp: 'A' },
+            { id: 'wasat', ra: 7.34, dec: 21.98, mag: 3.5, sp: 'F' },
+            { id: 'mebsuta', ra: 6.73, dec: 25.13, mag: 3.0, sp: 'G' },
+            { id: 'tejat', ra: 6.38, dec: 22.51, mag: 2.9, sp: 'M' }
+          ],
+          lines: [[0,1],[0,4],[4,5],[1,3],[3,2]]
+        },
+        {
+          id: 'aur',
+          name: '御夫座',
+          season: 'winter',
+          seasonLabel: '冬季代表',
+          tip: '五角形星座，黃白色的「五車二」非常明亮，常高掛冬季頭頂上方。',
+          stars: [
+            { id: 'capella', name: '五車二', ra: 5.28, dec: 46.00, mag: 0.08, sp: 'G', major: true },
+            { id: 'menkalinan', ra: 5.99, dec: 44.95, mag: 1.9, sp: 'A' },
+            { id: 'theta_aur', ra: 5.99, dec: 37.21, mag: 2.6, sp: 'A' },
+            { id: 'elnath_aur', ra: 5.44, dec: 28.61, mag: 1.7, sp: 'B' },
+            { id: 'hassaleh', ra: 4.95, dec: 33.17, mag: 2.7, sp: 'K' }
+          ],
+          lines: [[0,1],[1,2],[2,3],[3,4],[4,0]]
+        }
+      ];
+
+      // Build quick lookup map by star ID
+      const STAR_MAP = {};
+      CONSTELLATIONS.forEach((c) => {
+        c.stars.forEach((s) => {
+          STAR_MAP[s.id] = s;
+        });
+      });
+
+      // Seasonal Asterisms (必考幾何連線)
+      const ASTERISMS = [
+        {
+          name: '春季大曲線',
+          color: '#34d399',
+          closed: false,
+          ids: ['alioth', 'mizar', 'alkaid', 'arcturus', 'spica']
+        },
+        {
+          name: '春季大三角',
+          color: '#6ee7b7',
+          closed: true,
+          ids: ['denebola', 'arcturus', 'spica']
+        },
+        {
+          name: '夏季大三角',
+          color: '#fbbf24',
+          closed: true,
+          ids: ['vega', 'altair', 'deneb']
+        },
+        {
+          name: '秋季四邊形',
+          color: '#fb923c',
+          closed: true,
+          ids: ['markab', 'scheat', 'alpheratz', 'algenib']
+        },
+        {
+          name: '冬季大三角',
+          color: '#38bdf8',
+          closed: true,
+          ids: ['betelgeuse', 'sirius', 'procyon']
+        }
+      ];
+
+      // Background ambient stars (deterministic)
+      const BG_STARS = Array.from({ length: 190 }, (_, i) => ({
+        ra: ((i * 7.31 + 1.7) % 24),
+        dec: 85 - ((i * 19.7 + 11) % 135),
+        r: (i % 5 === 0) ? 1.15 : 0.75,
+        a: 0.22 + ((i * 13) % 45) / 100
+      }));
+
+      // Approximate Milky Way band center points (RA, Dec)
+      const MILKY_WAY_PTS = [
+        [17.8, -32], [18.5, -18], [19.2, 2], [20.1, 24], [20.9, 44],
+        [22.3, 56], [0.5, 61], [2.4, 59], [4.3, 47], [5.7, 29], [6.7, 4], [7.6, -22]
+      ];
+
+      const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+      // Quiz Data
+      const QUIZ_DATA = [
+        {
+          q: '1. 為什麼星座盤上的「東」在左邊、「西」在右邊，和一般平面地圖剛好相反？',
+          options: [
+            '印刷工廠印錯了',
+            '因為星座盤要高舉過頭、仰頭往上看天空',
+            '因為星星是從西邊升起的',
+            '只有南半球的星座盤才會這樣'
+          ],
+          answer: 1,
+          explain: '一般地圖是低頭往下看地面；星座盤必須「舉高過頭仰望星空」，東西方向才會和實際天空吻合！'
+        },
+        {
+          q: '2. 晚上面向北方觀察星空時，操作星座盤應該把哪一個字轉到「最下方對著自己」？',
+          options: ['東', '西', '南', '北'],
+          answer: 3,
+          explain: '課本口訣：面向哪一個方向觀星，就把星座盤上的哪一個方位字轉到最下方對著自己！'
+        },
+        {
+          q: '3. 哪三顆亮星組成了台灣夏季夜空最著名的「夏季大三角」？',
+          options: [
+            '參宿四、天狼星、南河三',
+            '織女星、牛郎星、天津四',
+            '大角星、角宿一、五帝座一',
+            '北極星、心宿二、北落師門'
+          ],
+          answer: 1,
+          explain: '天琴座的織女星、天鷹座的牛郎星、天鵝座的天津四，合稱「夏季大三角」。'
+        },
+        {
+          q: '4. 在秋、冬季的夜晚，當北斗七星降到地平線附近看不到時，我們最適合改用哪一個星座來尋找北極星？',
+          options: ['獵戶座', '天蠍座', '仙后座（W字形）', '飛馬座'],
+          answer: 2,
+          explain: '北斗七星與仙后座分別在北極星的兩側；春夏適合用北斗七星，秋冬北斗七星偏低時就改用 W 字形的仙后座！'
+        },
+        {
+          q: '5. 同一個晚上從晚上 8 點觀察到午夜 12 點，面向北方天空，會發現北斗七星繞著北極星怎麼移動？',
+          options: [
+            '逆時針方向旋轉',
+            '順時針方向旋轉',
+            '完全靜止不動',
+            '忽左忽右隨機亂跑'
+          ],
+          answer: 0,
+          explain: '受到地球自轉影響，星星東升西落，面向北方觀察時，所有星星都會以「逆時針」方向繞著北極星旋轉。'
+        },
+        {
+          q: '6. 在冬季夜空非常顯眼、中間有「腰帶三星」排成一直線的星座是哪一個？',
+          options: ['天琴座', '獅子座', '天蠍座', '獵戶座'],
+          answer: 3,
+          explain: '獵戶座是冬季夜空最容易辨認的星座，中央有腰帶三星，左上為參宿四、右下為參宿七。'
+        }
+      ];
+
+      // ===== App State =====
+      const state = {
+        dayOfYear: 200,      // 0..364 (200 = July 20)
+        minutes: 21 * 60,    // 0..1439 (21:00)
+        facingRotDeg: 0,     // 0=Facing South (South bottom / North top), 180=Facing North, 270=Facing East, 90=Facing West
+        playing: false,
+        showLines: true,
+        showAsterisms: true,
+        showPolarisGuide: false,
+        showMilkyWay: true,
+        selectedConstId: 'lyr',
+        draggingWheel: false,
+        dragLastAngle: 0,
+        // Cached hit regions for constellation clicking
+        constScreenCenters: [],
+        // Polaris lab state
+        polarisMethod: 'dipper', // 'dipper' | 'cass'
+        polarisStep: 1,
+        polarisAngleDeg: 35,
+        polarisSpinning: false,
+        polarisPractice: false,
+        polarisPracticeFound: false,
+        polarisPracticeMsg: '',
+        polarisScreenStars: []
+      };
+
+      let quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+
+      // ===== Date / Time / LST Math =====
+      function monthDayToDayOfYear(month, day) {
+        let d = 0;
+        for (let m = 1; m < month; m++) d += MONTH_DAYS[m - 1];
+        return (d + day - 1) % 365;
+      }
+
+      function dayOfYearToMonthDay(doy) {
+        let rem = ((Math.round(doy) % 365) + 365) % 365;
+        for (let m = 1; m <= 12; m++) {
+          if (rem < MONTH_DAYS[m - 1]) {
+            return { month: m, day: rem + 1 };
+          }
+          rem -= MONTH_DAYS[m - 1];
+        }
+        return { month: 12, day: 31 };
+      }
+
+      function getSunRAHours(dayOfYear) {
+        // March 21 is dayOfYear = 79 (0-indexed: 31+28+20 = 79)
+        const daysSinceEquinox = ((dayOfYear - 79) % 365 + 365) % 365;
+        return (daysSinceEquinox / 365) * 24;
+      }
+
+      function getLSTHours(dayOfYear, minutes) {
+        const sunRA = getSunRAHours(dayOfYear);
+        const hour = minutes / 60;
+        return ((sunRA + hour - 12) % 24 + 24) % 24;
+      }
+
+      function formatTimeLabel(minutes) {
+        const mTotal = ((Math.round(minutes) % 1440) + 1440) % 1440;
+        const h = Math.floor(mTotal / 60);
+        const m = mTotal % 60;
+        const hh = String(h).padStart(2, '0');
+        const mm = String(m).padStart(2, '0');
+        let period = '';
+        if (h >= 18 && h <= 23) period = `晚上${h - 12 === 0 ? 12 : h - 12}點`;
+        else if (h >= 0 && h < 5) period = `凌晨${h === 0 ? 12 : h}點`;
+        else if (h >= 5 && h < 12) period = `上午${h}點`;
+        else if (h === 12) period = '中午12點';
+        else period = `下午${h - 12}點`;
+        return { short: `${hh}:${mm}`, full: `${hh}:${mm}（${period}）` };
+      }
+
+      // Compute exact altitude in degrees for a star (RA, Dec) at given LST
+      function getStarAltitudeDeg(ra, dec, lst) {
+        const H = ((lst - ra) * 15 * Math.PI) / 180;
+        const decRad = (dec * Math.PI) / 180;
+        const sinAlt = Math.sin(LAT_RAD) * Math.sin(decRad) + Math.cos(LAT_RAD) * Math.cos(decRad) * Math.cos(H);
+        return (Math.asin(Math.max(-1, Math.min(1, sinAlt))) * 180) / Math.PI;
+      }
+
+      // Project star into polar wheel coordinates (center = Polaris, South = +Y, East = -X, West = +X)
+      function projectStarPolar(ra, dec, lst, degScale) {
+        const H = ((lst - ra) * 15 * Math.PI) / 180;
+        const r = (90 - dec) * degScale;
+        return {
+          x: r * Math.sin(H),
+          y: r * Math.cos(H)
+        };
+      }
+
+      // Build the exact horizon polygon in polar coordinates (centered at Polaris)
+      function buildHorizonPath(degScale) {
+        const pts = [];
+        const samples = 120;
+        for (let i = 0; i <= samples; i++) {
+          const az = (i / samples) * Math.PI * 2; // 0=North, pi/2=East, pi=South, 3pi/2=West
+          const sinDec = Math.cos(LAT_RAD) * Math.cos(az);
+          const decRad = Math.asin(Math.max(-1, Math.min(1, sinDec)));
+          const decDeg = (decRad * 180) / Math.PI;
+          const cosH = Math.max(-1, Math.min(1, -Math.tan(LAT_RAD) * Math.tan(decRad)));
+          let H = Math.acos(cosH);
+          // East half (sin(az) > 0) has negative Hour Angle (-pi..0); West half has positive Hour Angle (0..pi)
+          if (Math.sin(az) > 0) H = -H;
+          const r = (90 - decDeg) * degScale;
+          pts.push({ x: r * Math.sin(H), y: r * Math.cos(H) });
+        }
+        return pts;
+      }
+
+      // ===== Canvas Helper =====
+      function setupCanvas(canvas, container) {
+        const rect = container.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(260, Math.floor(rect.width));
+        const h = Math.max(260, Math.floor(rect.height));
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      // ===== Draw Planisphere Canvas =====
+      const planisphereCanvas = document.getElementById('planisphereCanvas');
+      const planisphereContainer = document.getElementById('planisphereContainer');
+
+      function drawPlanisphere() {
+        const { ctx, w, h } = setupCanvas(planisphereCanvas, planisphereContainer);
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const outerR = Math.min(w, h) * 0.475;
+        const timeRingInner = outerR * 0.87;
+        const dateRingInner = outerR * 0.75;
+        const skyClipR = dateRingInner - 2;
+
+        // Polar scale so the full horizon oval fits comfortably inside skyClipR!
+        // Horizon spans from y = -23.5*s (North) to y = +156.5*s (South), total height = 180*s,
+        // centered around y = +66.5*s (Zenith!). Wait: Polaris is at (0,0), so shifting Polaris UP
+        // by 52*s puts the horizon oval nicely centered inside the window!
+        const degScale = (skyClipR * 1.88) / 180;
+        const polarisOffsetY = -56 * degScale; // shift Polaris upward inside the window (toward North)
+
+        const lst = getLSTHours(state.dayOfYear, state.minutes);
+        const facingRad = (state.facingRotDeg * Math.PI) / 180;
+
+        // Apply overall facing rotation around canvas center
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(facingRad);
+
+        // --- 1. Outer Stationary Time Ring (外圈：時間刻度盤) ---
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Highlight night hours arc (18:00 to 06:00) on outer ring
+        // Recall: timeOuterAngle (clockwise from top/-y) = (-hour*15 + 315) deg
+        // In canvas arc angles (0 = right/+x, clockwise): canvasAngle = timeOuterAngle - 90°
+        const hourToCanvasAngle = (hr) => (((-hr * 15 + 315) - 90) * Math.PI) / 180;
+        // 18:00 -> +45° from top (-45° canvas); 06:00 -> +225° from top (+135° canvas)
+        // Going counter-clockwise from 18:00 through 21:00 (top) and 00:00 (left) to 06:00 (bottom-left)
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR - 1, hourToCanvasAngle(18), hourToCanvasAngle(6), true);
+        ctx.arc(0, 0, timeRingInner, hourToCanvasAngle(6), hourToCanvasAngle(18), false);
+        ctx.closePath();
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fill();
+        ctx.restore();
+
+        // Time ticks and labels (0..23)
+        for (let hr = 0; hr < 24; hr++) {
+          const ang = hourToCanvasAngle(hr);
+          const isNight = hr >= 18 || hr <= 6;
+          const x1 = Math.cos(ang) * (timeRingInner + 2);
+          const y1 = Math.sin(ang) * (timeRingInner + 2);
+          const x2 = Math.cos(ang) * (timeRingInner + 9);
+          const y2 = Math.sin(ang) * (timeRingInner + 9);
+
+          ctx.strokeStyle = isNight ? '#93c5fd' : '#64748b';
+          ctx.lineWidth = hr % 3 === 0 ? 1.8 : 1;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          // Label upright relative to viewer
+          const lr = (outerR + timeRingInner) / 2 + 2;
+          const lx = Math.cos(ang) * lr;
+          const ly = Math.sin(ang) * lr;
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(-facingRad);
+          ctx.fillStyle = isNight ? '#f8fafc' : '#94a3b8';
+          ctx.font = hr % 3 === 0 ? 'bold 11px "Noto Sans TC", sans-serif' : '10px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${hr}時`, 0, 0);
+          ctx.restore();
+        }
+
+        // --- 2. Rotating Date Ring (中圈：可拖曳日期轉盤) ---
+        ctx.beginPath();
+        ctx.arc(0, 0, timeRingInner, 0, Math.PI * 2);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.strokeStyle = '#60a5fa';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Wheel rotation angle (clockwise in canvas): wheelRot = -LST * 15 deg
+        const wheelRotRad = (-lst * 15 * Math.PI) / 180;
+        const doyToWheelAngle = (doy) => {
+          const sunRA = getSunRAHours(doy);
+          const degFromTop = (sunRA - 12) * 15 + 315;
+          return ((degFromTop - 90) * Math.PI) / 180;
+        };
+
+        ctx.save();
+        ctx.rotate(wheelRotRad);
+        let accDay = 0;
+        for (let m = 1; m <= 12; m++) {
+          const startAng = doyToWheelAngle(accDay);
+          const midAng = doyToWheelAngle(accDay + MONTH_DAYS[m - 1] / 2);
+
+          // Month divider tick
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(startAng) * dateRingInner, Math.sin(startAng) * dateRingInner);
+          ctx.lineTo(Math.cos(startAng) * timeRingInner, Math.sin(startAng) * timeRingInner);
+          ctx.stroke();
+
+          // 5-day minor ticks
+          for (let d = 5; d < MONTH_DAYS[m - 1]; d += 5) {
+            const ta = doyToWheelAngle(accDay + d);
+            ctx.strokeStyle = d === 15 ? 'rgba(251, 191, 36, 0.7)' : 'rgba(148, 163, 184, 0.45)';
+            ctx.lineWidth = d === 15 ? 1.4 : 0.9;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ta) * (timeRingInner - (d === 15 ? 10 : 6)), Math.sin(ta) * (timeRingInner - (d === 15 ? 10 : 6)));
+            ctx.lineTo(Math.cos(ta) * timeRingInner, Math.sin(ta) * timeRingInner);
+            ctx.stroke();
+          }
+
+          // Month label
+          const mr = (timeRingInner + dateRingInner) / 2;
+          const mx = Math.cos(midAng) * mr;
+          const my = Math.sin(midAng) * mr;
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(-(wheelRotRad + facingRad));
+          ctx.fillStyle = '#fde68a';
+          ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${m}月`, 0, 0);
+          ctx.restore();
+
+          accDay += MONTH_DAYS[m - 1];
+        }
+        ctx.restore();
+
+        // Active alignment marker needle between Date Ring & Time Ring!
+        const curTimeAng = hourToCanvasAngle(state.minutes / 60);
+        ctx.save();
+        ctx.rotate(curTimeAng);
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.moveTo(timeRingInner - 1, 0);
+        ctx.lineTo(timeRingInner + 11, -5.5);
+        ctx.lineTo(timeRingInner + 11, 5.5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.moveTo(timeRingInner + 1, 0);
+        ctx.lineTo(timeRingInner - 9, -4.5);
+        ctx.lineTo(timeRingInner - 9, 4.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // --- 3. Inner Mask Plate + Exact Oval Horizon Window ---
+        ctx.beginPath();
+        ctx.arc(0, 0, dateRingInner, 0, Math.PI * 2);
+        ctx.fillStyle = '#0b1326';
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Build exact horizon polygon (shifted so Polaris sits at (0, polarisOffsetY))
+        const horizonPts = buildHorizonPath(degScale);
+
+        // Clip to the horizon oval AND inner circle
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, skyClipR, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.beginPath();
+        horizonPts.forEach((p, idx) => {
+          const px = p.x;
+          const py = p.y + polarisOffsetY;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+
+        // Sky dome background gradient (changes slightly if daytime!)
+        const hrNow = state.minutes / 60;
+        const isDay = hrNow >= 6.5 && hrNow <= 17.5;
+        const skyGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, skyClipR);
+        if (isDay) {
+          skyGrad.addColorStop(0, '#1e3a5f');
+          skyGrad.addColorStop(1, '#0f2544');
+        } else {
+          skyGrad.addColorStop(0, '#0c1a38');
+          skyGrad.addColorStop(0.7, '#060d20');
+          skyGrad.addColorStop(1, '#020612');
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fill();
+        ctx.clip();
+
+        // Subtle altitude / celestial equator reference circle
+        ctx.save();
+        ctx.translate(0, polarisOffsetY);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 90 * degScale, 0, Math.PI * 2); // Celestial equator (0°)
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Milky Way soft glow band
+        if (state.showMilkyWay) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(147, 197, 253, 0.08)';
+          ctx.lineWidth = 32;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          MILKY_WAY_PTS.forEach(([ra, dec], idx) => {
+            const pt = projectStarPolar(ra, dec, lst, degScale);
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.07)';
+          ctx.lineWidth = 14;
+          ctx.stroke();
+          ctx.restore();
+
+          // Background faint stars
+          BG_STARS.forEach((bs) => {
+            const pt = projectStarPolar(bs.ra, bs.dec, lst, degScale);
+            ctx.fillStyle = `rgba(226, 232, 240, ${bs.a})`;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, bs.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Seasonal Asterisms (dashed glowing triangles/squares)
+        if (state.showAsterisms) {
+          ASTERISMS.forEach((ast) => {
+            ctx.save();
+            ctx.strokeStyle = ast.color;
+            ctx.globalAlpha = 0.65;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            let sumX = 0, sumY = 0, cnt = 0;
+            ast.ids.forEach((id, idx) => {
+              const s = STAR_MAP[id];
+              const pt = projectStarPolar(s.ra, s.dec, lst, degScale);
+              if (idx === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+              sumX += pt.x;
+              sumY += pt.y;
+              cnt++;
+            });
+            if (ast.closed) ctx.closePath();
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Asterism label at centroid
+            if (cnt > 0) {
+              const ax = sumX / cnt;
+              const ay = sumY / cnt;
+              ctx.globalAlpha = 0.92;
+              ctx.save();
+              ctx.translate(ax, ay);
+              ctx.rotate(-facingRad);
+              ctx.fillStyle = ast.color;
+              ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(ast.name, 0, 0);
+              ctx.restore();
+            }
+            ctx.restore();
+          });
+        }
+
+        // Polaris guide rays (optional toggle)
+        if (state.showPolarisGuide) {
+          const pPol = projectStarPolar(STAR_MAP.polaris.ra, STAR_MAP.polaris.dec, lst, degScale);
+          const pMerak = projectStarPolar(STAR_MAP.merak.ra, STAR_MAP.merak.dec, lst, degScale);
+          const pDubhe = projectStarPolar(STAR_MAP.dubhe.ra, STAR_MAP.dubhe.dec, lst, degScale);
+          const pGamCas = projectStarPolar(STAR_MAP.gamma_cas.ra, STAR_MAP.gamma_cas.dec, lst, degScale);
+
+          ctx.save();
+          // Big Dipper -> Polaris
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pMerak.x, pMerak.y);
+          ctx.lineTo(pDubhe.x, pDubhe.y);
+          ctx.lineTo(pPol.x, pPol.y);
+          ctx.stroke();
+
+          // Cassiopeia -> Polaris
+          ctx.strokeStyle = 'rgba(251, 146, 60, 0.85)';
+          ctx.beginPath();
+          ctx.moveTo(pGamCas.x, pGamCas.y);
+          ctx.lineTo(pPol.x, pPol.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // Draw Constellations (lines, stars, labels)
+        state.constScreenCenters = [];
+        CONSTELLATIONS.forEach((c) => {
+          const isSelected = c.id === state.selectedConstId;
+          const pts = c.stars.map((s) => projectStarPolar(s.ra, s.dec, lst, degScale));
+
+          // Constellation lines
+          if (state.showLines) {
+            ctx.strokeStyle = isSelected ? 'rgba(253, 224, 71, 0.92)' : 'rgba(125, 211, 252, 0.55)';
+            ctx.lineWidth = isSelected ? 2.2 : 1.3;
+            c.lines.forEach(([a, b]) => {
+              ctx.beginPath();
+              ctx.moveTo(pts[a].x, pts[a].y);
+              ctx.lineTo(pts[b].x, pts[b].y);
+              ctx.stroke();
+            });
+          }
+
+          // Stars
+          let avgX = 0, avgY = 0;
+          c.stars.forEach((s, idx) => {
+            const p = pts[idx];
+            avgX += p.x;
+            avgY += p.y;
+            const radius = Math.max(1.8, Math.min(5.2, 4.1 - s.mag * 0.55));
+            const color = STAR_COLORS[s.sp] || '#ffffff';
+
+            // Glow for bright stars
+            if (s.mag <= 1.5 || s.id === 'polaris') {
+              const g = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, radius * 3.1);
+              g.addColorStop(0, color);
+              g.addColorStop(1, 'rgba(255,255,255,0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, radius * 3.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Major star names
+            if (state.showLines && s.name && (s.major || isSelected)) {
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(-facingRad);
+              ctx.fillStyle = s.id === 'polaris' ? '#fde047' : '#e2e8f0';
+              ctx.font = s.id === 'polaris' ? 'bold 11px "Noto Sans TC", sans-serif' : '10px "Noto Sans TC", sans-serif';
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(s.id === 'polaris' ? '★北極星' : s.name, radius + 4, -2);
+              ctx.restore();
+            }
+          });
+
+          avgX /= c.stars.length;
+          avgY /= c.stars.length;
+
+          // Store screen-space click hit point (transform polar -> canvas)
+          const wx = avgX;
+          const wy = avgY + polarisOffsetY;
+          const sx = cx + wx * Math.cos(facingRad) - wy * Math.sin(facingRad);
+          const sy = cy + wx * Math.sin(facingRad) + wy * Math.cos(facingRad);
+          state.constScreenCenters.push({ id: c.id, x: sx, y: sy });
+
+          // Constellation name label
+          if (state.showLines && c.id !== 'umi') {
+            ctx.save();
+            ctx.translate(avgX, avgY);
+            ctx.rotate(-facingRad);
+            ctx.fillStyle = isSelected ? '#fde047' : 'rgba(186, 230, 253, 0.9)';
+            ctx.font = isSelected ? 'bold 12px "Noto Sans TC", sans-serif' : 'bold 10.5px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(c.shortName || c.name, 0, 14);
+            ctx.restore();
+          }
+        });
+
+        // Zenith cross marker (+66.5 deg South of Polaris)
+        const zenithY = (90 - LAT_DEG) * degScale;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-6, zenithY);
+        ctx.lineTo(6, zenithY);
+        ctx.moveTo(0, zenithY - 6);
+        ctx.lineTo(0, zenithY + 6);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(0, zenithY + 13);
+        ctx.rotate(-facingRad);
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.65)';
+        ctx.font = '10px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('天頂', 0, 0);
+        ctx.restore();
+
+        ctx.restore(); // end polarisOffsetY translate
+        ctx.restore(); // end horizon clip
+
+        // Horizon oval glowing border
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, skyClipR, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.beginPath();
+        horizonPts.forEach((p, idx) => {
+          const px = p.x;
+          const py = p.y + polarisOffsetY;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+
+        // Cardinal Direction Labels (北上、南下、東左、西右!)
+        const northY = Math.max(-skyClipR + 14, -23.5 * degScale + polarisOffsetY - 13);
+        const southY = Math.min(skyClipR - 14, 156.5 * degScale + polarisOffsetY + 14);
+        const sideX = Math.min(skyClipR - 15, 90 * degScale + 13);
+        const sideY = polarisOffsetY;
+
+        const cardinals = [
+          { label: '北', x: 0, y: northY, color: '#f87171' },
+          { label: '南', x: 0, y: southY, color: '#38bdf8' },
+          { label: '東', x: -sideX, y: sideY, color: '#fbbf24' },
+          { label: '西', x: sideX, y: sideY, color: '#34d399' }
+        ];
+
+        cardinals.forEach((cd) => {
+          ctx.save();
+          ctx.translate(cd.x, cd.y);
+          ctx.rotate(-facingRad);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = cd.color;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          ctx.fillStyle = cd.color;
+          ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(cd.label, 0, 0.5);
+          ctx.restore();
+        });
+
+        ctx.restore(); // end facing rotation & center translate
+      }
+
+      // ===== Draw Polaris Interactive Lab Canvas =====
+      const polarisCanvas = document.getElementById('polarisCanvas');
+      const polarisContainer = document.getElementById('polarisContainer');
+
+      function drawPolarisLab() {
+        const { ctx, w, h } = setupCanvas(polarisCanvas, polarisContainer);
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h * 0.48;
+        const scale = Math.min(w, h) * 0.0086; // pixels per degree from Polaris
+        // Map polarisAngleDeg (0..360) -> LST hours
+        const lst = (state.polarisAngleDeg / 15) % 24;
+
+        // Concentric faint rotation circles around Polaris
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        [20, 35, 50].forEach((deg) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, deg * scale, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Counter-clockwise arrow ring indicator
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, 46 * scale, -Math.PI * 0.85, -Math.PI * 0.25);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Arrowhead pointing counter-clockwise at -0.85*PI
+        const ax = cx + 46 * scale * Math.cos(-Math.PI * 0.85);
+        const ay = cy + 46 * scale * Math.sin(-Math.PI * 0.85);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(ax, ay, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('↺ 逆時針旋轉', cx, cy - 49 * scale);
+        ctx.restore();
+
+        // Ambient northern stars
+        BG_STARS.forEach((bs) => {
+          if (bs.dec < 32) return;
+          const pt = projectStarPolar(bs.ra, bs.dec, lst, scale);
+          ctx.fillStyle = `rgba(226, 232, 240, ${bs.a})`;
+          ctx.beginPath();
+          ctx.arc(cx + pt.x, cy + pt.y, bs.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Project helper (note: facing North -> Polaris is above North horizon, so flip Y or rotate 180°!)
+        // Wait: when facing North, East is to the RIGHT (+x) and West is to the LEFT (-x),
+        // and stars BELOW Polaris are near the North horizon (bottom of canvas)!
+        // Earlier projectStarPolar had North at -Y, East at -X, South at +Y, West at +X.
+        // Rotating by 180° gives: North at +Y (bottom horizon!), South at -Y (above Polaris!), East at +X (right!), West at -X (left!)
+        // AND counter-clockwise motion stays COUNTER-CLOCKWISE!
+        const projNorth = (ra, dec) => {
+          const p = projectStarPolar(ra, dec, lst, scale);
+          return { x: cx - p.x, y: cy - p.y };
+        };
+
+        const polarisPt = projNorth(STAR_MAP.polaris.ra, STAR_MAP.polaris.dec);
+        const uma = CONSTELLATIONS.find((c) => c.id === 'uma');
+        const cas = CONSTELLATIONS.find((c) => c.id === 'cas');
+        const umi = CONSTELLATIONS.find((c) => c.id === 'umi');
+
+        const drawConstSimple = (c, strokeColor, highlight) => {
+          const pts = c.stars.map((s) => projNorth(s.ra, s.dec));
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = highlight ? 2.5 : 1.4;
+          c.lines.forEach(([a, b]) => {
+            ctx.beginPath();
+            ctx.moveTo(pts[a].x, pts[a].y);
+            ctx.lineTo(pts[b].x, pts[b].y);
+            ctx.stroke();
+          });
+          pts.forEach((pt, idx) => {
+            const s = c.stars[idx];
+            const r = s.id === 'polaris' ? 5 : Math.max(2.4, 4.4 - s.mag * 0.5);
+            ctx.fillStyle = s.id === 'polaris' && (!state.polarisPractice || state.polarisPracticeFound)
+              ? '#fde047'
+              : (STAR_COLORS[s.sp] || '#ffffff');
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          return pts;
+        };
+
+        // Draw Ursa Minor faintly (hide during practice so student doesn't cheat!)
+        if (!state.polarisPractice || state.polarisPracticeFound) {
+          drawConstSimple(umi, 'rgba(148, 163, 184, 0.35)', false);
+        }
+
+        const isDipper = state.polarisMethod === 'dipper';
+        const umaPts = drawConstSimple(uma, isDipper ? '#34d399' : 'rgba(52, 211, 153, 0.45)', isDipper);
+        const casPts = drawConstSimple(cas, !isDipper ? '#fb923c' : 'rgba(251, 146, 60, 0.45)', !isDipper);
+
+        // Labels for Big Dipper & Cassiopeia
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#6ee7b7';
+        ctx.fillText('北斗七星', umaPts[3].x, umaPts[3].y - 16);
+        ctx.fillStyle = '#fdba74';
+        ctx.fillText('仙后座 (W)', casPts[2].x, casPts[2].y - 16);
+
+        // Record clickable stars for Practice Mode (Polaris + 6 decoy stars)
+        state.polarisScreenStars = [
+          { isPolaris: true, x: polarisPt.x, y: polarisPt.y },
+          { isPolaris: false, x: umaPts[0].x, y: umaPts[0].y },
+          { isPolaris: false, x: umaPts[6].x, y: umaPts[6].y },
+          { isPolaris: false, x: casPts[2].x, y: casPts[2].y }
+        ];
+
+        // Add 4 realistic decoy bright-ish stars in practice mode
+        const decoys = [
+          { ra: 14.85, dec: 74.16 },
+          { ra: 5.28, dec: 68 },
+          { ra: 20.5, dec: 71 },
+          { ra: 10.2, dec: 76 }
+        ];
+        decoys.forEach((d) => {
+          const dp = projNorth(d.ra, d.dec);
+          state.polarisScreenStars.push({ isPolaris: false, x: dp.x, y: dp.y });
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.arc(dp.x, dp.y, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Draw Polaris glow (hidden during practice until found)
+        if (!state.polarisPractice || state.polarisPracticeFound) {
+          const glow = ctx.createRadialGradient(polarisPt.x, polarisPt.y, 1, polarisPt.x, polarisPt.y, 18);
+          glow.addColorStop(0, 'rgba(253, 224, 71, 0.95)');
+          glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(polarisPt.x, polarisPt.y, 18, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Neutral star appearance during quiz
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath();
+          ctx.arc(polarisPt.x, polarisPt.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Teaching step visual overlays (when NOT in unfound practice mode)
+        if (!state.polarisPractice || state.polarisPracticeFound) {
+          const step = state.polarisPracticeFound ? 4 : state.polarisStep;
+
+          if (isDipper) {
+            const pMerak = umaPts[1];
+            const pDubhe = umaPts[0];
+            if (step >= 2) {
+              ctx.strokeStyle = '#fde047';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(pMerak.x, pMerak.y);
+              ctx.lineTo(pDubhe.x, pDubhe.y);
+              ctx.stroke();
+
+              ctx.fillStyle = '#fef08a';
+              ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+              ctx.fillText('1倍', (pMerak.x + pDubhe.x) / 2 + 16, (pMerak.y + pDubhe.y) / 2);
+            }
+            if (step >= 3) {
+              ctx.strokeStyle = '#fbbf24';
+              ctx.lineWidth = 2.2;
+              ctx.setLineDash([6, 4]);
+              ctx.beginPath();
+              ctx.moveTo(pDubhe.x, pDubhe.y);
+              ctx.lineTo(polarisPt.x, polarisPt.y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              // Mark 5 equal tick points along the extension
+              for (let k = 1; k <= 5; k++) {
+                const t = k / 5;
+                const tx = pDubhe.x + (polarisPt.x - pDubhe.x) * t;
+                const ty = pDubhe.y + (polarisPt.y - pDubhe.y) * t;
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(tx, ty, k === 5 ? 6 : 3, 0, Math.PI * 2);
+                ctx.fill();
+                if (k < 5) {
+                  ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+                  ctx.fillText(`${k}×`, tx + 12, ty);
+                }
+              }
+            }
+          } else {
+            // Cassiopeia method: extend outer legs (0->1 and 4->3) to intersection P, then P -> star[2] * 5 -> Polaris!
+            const p0 = casPts[0], p1 = casPts[1], p2 = casPts[2], p3 = casPts[3], p4 = casPts[4];
+            // Line intersection of (p0,p1) and (p4,p3)
+            const denom = (p0.x - p1.x) * (p4.y - p3.y) - (p0.y - p1.y) * (p4.x - p3.x);
+            let interX = (p1.x + p3.x) / 2, interY = (p1.y + p3.y) / 2;
+            if (Math.abs(denom) > 0.001) {
+              const t = ((p0.x - p4.x) * (p4.y - p3.y) - (p0.y - p4.y) * (p4.x - p3.x)) / denom;
+              interX = p0.x + t * (p1.x - p0.x);
+              interY = p0.y + t * (p1.y - p0.y);
+            }
+            if (step >= 2) {
+              ctx.strokeStyle = '#fb923c';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(interX, interY);
+              ctx.moveTo(p4.x, p4.y);
+              ctx.lineTo(interX, interY);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.fillStyle = '#fdba74';
+              ctx.beginPath();
+              ctx.arc(interX, interY, 4, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+              ctx.fillText('交點', interX + 14, interY);
+            }
+            if (step >= 3) {
+              ctx.strokeStyle = '#fde047';
+              ctx.lineWidth = 2.4;
+              ctx.setLineDash([6, 4]);
+              ctx.beginPath();
+              ctx.moveTo(interX, interY);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.lineTo(polarisPt.x, polarisPt.y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              for (let k = 1; k <= 5; k++) {
+                const t = k / 5;
+                const tx = p2.x + (polarisPt.x - p2.x) * t;
+                const ty = p2.y + (polarisPt.y - p2.y) * t;
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(tx, ty, k === 5 ? 6 : 3, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          if (step >= 4) {
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(polarisPt.x, polarisPt.y, 14, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('★ 北極星（正北方）', polarisPt.x + 18, polarisPt.y + 4);
+          }
+        }
+
+        // Ground Horizon silhouette at bottom
+        const horY = h - 38;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, horY, w, 38);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, horY);
+        ctx.lineTo(w, horY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('北（N）', cx, horY + 23);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('← 西（W）', 52, horY + 23);
+        ctx.fillText('東（E）→', w - 52, horY + 23);
+      }
+
+      // ===== Sync UI Readouts =====
+      function updatePlanisphereUI() {
+        const md = dayOfYearToMonthDay(state.dayOfYear);
+        const tm = formatTimeLabel(state.minutes);
+        const lst = getLSTHours(state.dayOfYear, state.minutes);
+
+        document.getElementById('dateSlider').value = Math.round(state.dayOfYear);
+        document.getElementById('timeSlider').value = Math.round(state.minutes / 15) * 15;
+        document.getElementById('dateTimeReadout').textContent = `${md.month}月${md.day}日 ${tm.short}`;
+        document.getElementById('dateOnlyBadge').textContent = `${md.month}月${md.day}日`;
+        document.getElementById('timeOnlyBadge').textContent = tm.full;
+
+        const hr = state.minutes / 60;
+        const skyPill = document.getElementById('skyStatusPill');
+        if (hr >= 6.5 && hr <= 17.5) {
+          skyPill.textContent = '☀️ 白天（實際星空會被陽光蓋過）';
+          skyPill.className = 'pill pill-amber';
+        } else {
+          skyPill.textContent = '🌙 夜晚觀星時刻';
+          skyPill.className = 'pill pill-indigo';
+        }
+
+        // Facing hint text
+        const facingMap = {
+          0: '面向南方（南在最下方，北在上、東在左、西在右）',
+          180: '面向北方（北在最下方對著自己）',
+          270: '面向東方（東在最下方對著自己）',
+          90: '面向西方（西在最下方對著自己）'
+        };
+        document.getElementById('facingHint').textContent = `目前視角：${facingMap[state.facingRotDeg] || ''}`;
+
+        // Compute which constellations are prominently above horizon (alt >= 12°)
+        const visibleList = [];
+        CONSTELLATIONS.forEach((c) => {
+          if (c.id === 'umi') return;
+          const alts = c.stars.map((s) => getStarAltitudeDeg(s.ra, s.dec, lst));
+          const maxAlt = Math.max(...alts);
+          const avgAlt = alts.reduce((a, b) => a + b, 0) / alts.length;
+          if (avgAlt >= 10 || maxAlt >= 18) {
+            visibleList.push({ c, avgAlt });
+          }
+        });
+        visibleList.sort((a, b) => b.avgAlt - a.avgAlt);
+
+        // Determine whether Big Dipper or Cassiopeia is higher right now
+        const umaAlt = getStarAltitudeDeg(12.1, 56, lst);
+        const casAlt = getStarAltitudeDeg(0.95, 60, lst);
+        const tipBadge = document.getElementById('polarisTipBadge');
+        tipBadge.textContent = umaAlt >= casAlt ? '目前北斗七星較高，適合找北極星' : '目前仙后座較高，適合找北極星';
+
+        // Dynamic summary
+        const visibleIds = new Set(visibleList.map((v) => v.c.id));
+        const summaryTitle = document.getElementById('visibleSummaryTitle');
+        const summaryDesc = document.getElementById('visibleSummaryDesc');
+        if (visibleIds.has('ori') && visibleIds.has('cma')) {
+          summaryTitle.textContent = '❄️ 冬季星空主角登場！';
+          summaryDesc.textContent = '現在可以看到亮星最多的冬季星空：獵戶座（腰帶三星）、大犬座（天狼星）與小犬座（南河三）組成的「冬季大三角」！';
+        } else if (visibleIds.has('lyr') && visibleIds.has('aql') && visibleIds.has('cyg')) {
+          summaryTitle.textContent = '☀️ 夏季大三角高掛天空！';
+          summaryDesc.textContent = '現在最容易觀察織女星（天琴座）、牛郎星（天鷹座）與天津四（天鵝座）組成的「夏季大三角」' + (visibleIds.has('sco') ? '，南方還有火紅心宿二的天蠍座！' : '。');
+        } else if (visibleIds.has('boo') && visibleIds.has('vir') && visibleIds.has('leo')) {
+          summaryTitle.textContent = '🌸 春季大曲線與獅子座！';
+          summaryDesc.textContent = '順著北斗七星斗柄弧線往下找，就能串起大角星（牧夫座）與角宿一（室女座）形成「春季大曲線」！';
+        } else if (visibleIds.has('peg') && visibleIds.has('cas')) {
+          summaryTitle.textContent = '🍁 秋季四邊形與仙后座！';
+          summaryDesc.textContent = '高空可見明顯的大方框「秋季四邊形（飛馬座）」，北方則是高掛的 W 字形仙后座，南方有明亮的北落師門。';
+        } else {
+          summaryTitle.textContent = '🌌 季節交替星空';
+          summaryDesc.textContent = '目前正值兩個季節的星空交界，點選下方標籤即可認識目前天空中的代表星座！';
+        }
+
+        // Render visible constellation chips
+        const chipsWrap = document.getElementById('visibleConstChips');
+        chipsWrap.innerHTML = '';
+        visibleList.slice(0, 9).forEach(({ c }) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'const-chip' + (c.id === state.selectedConstId ? ' selected' : '');
+          btn.textContent = c.shortName || c.name;
+          btn.addEventListener('click', () => {
+            state.selectedConstId = c.id;
+            updateSelectedDetail();
+            updatePlanisphereUI();
+          });
+          chipsWrap.appendChild(btn);
+        });
+
+        updateSelectedDetail();
+      }
+
+      function updateSelectedDetail() {
+        const c = CONSTELLATIONS.find((x) => x.id === state.selectedConstId);
+        const box = document.getElementById('selectedDetail');
+        if (!c) return;
+        const majorNames = c.stars.filter((s) => s.name).map((s) => s.name).join('、');
+        box.innerHTML = `<strong>✨ ${c.name}</strong>（${c.seasonLabel}）<br>${c.tip}` +
+          (majorNames ? `<br><span style="color:#475569;">主要亮星：${majorNames}</span>` : '');
+      }
+
+      function updatePolarisUI() {
+        const isDipper = state.polarisMethod === 'dipper';
+        document.getElementById('methodDipperBtn').className = isDipper && !state.polarisPractice ? 'btn btn-primary' : 'btn';
+        document.getElementById('methodCassBtn').className = !isDipper && !state.polarisPractice ? 'btn btn-primary' : 'btn';
+        document.getElementById('practicePolarisBtn').className = state.polarisPractice ? 'btn btn-amber' : 'btn';
+
+        document.getElementById('polarisModePill').textContent = state.polarisPractice ? '🎯 隨堂找星挑戰' : (isDipper ? '示範：北斗七星法' : '示範：仙后座法');
+        document.getElementById('polarisPracticeBanner').classList.toggle('hidden', !state.polarisPractice);
+        document.getElementById('polarisStepsWrap').classList.toggle('hidden', state.polarisPractice);
+
+        if (isDipper) {
+          document.getElementById('step1Desc').textContent = '先在北方天空找到像大湯匙的「北斗七星」（由 7 顆亮星組成）。';
+          document.getElementById('step2Desc').textContent = '把湯匙前端「勺口」的兩顆星（天璇 → 天樞）連成一條線。';
+          document.getElementById('step3Desc').textContent = '將這兩顆星的距離，朝勺口開口方向延伸 5 倍（1× → 5×）。';
+          document.getElementById('step4Desc').textContent = '遇見的那顆中等亮度星星就是「北極星」，面對它就是正北方！';
+        } else {
+          document.getElementById('step1Desc').textContent = '在北方天空找到 5 顆星排成「W」或「M」字形的「仙后座」。';
+          document.getElementById('step2Desc').textContent = '將 W 字外側的兩條邊往開口處延長，找到它們的交點。';
+          document.getElementById('step3Desc').textContent = '從交點連到 W 字正中間那顆星，再朝相同方向延伸 5 倍距離。';
+          document.getElementById('step4Desc').textContent = '遇見的亮星就是「北極星」，秋冬季北斗七星太低時超好用！';
+        }
+
+        document.querySelectorAll('#polarisStepsWrap .step-card').forEach((card) => {
+          card.classList.toggle('active', Number(card.dataset.step) === state.polarisStep);
+        });
+
+        const ang = Math.round(state.polarisAngleDeg) % 360;
+        let seasonText = '北方星空';
+        if (ang >= 135 && ang < 225) seasonText = '春季晚上 9 點附近（北斗高掛）';
+        else if (ang >= 225 && ang < 315) seasonText = '夏季晚上 9 點附近';
+        else if (ang >= 315 || ang < 45) seasonText = '秋季晚上 9 點附近（仙后高掛）';
+        else seasonText = '冬季晚上 9 點附近';
+        document.getElementById('polarisAngleBadge').textContent = seasonText;
+        document.getElementById('polarisAngleSlider').value = ang;
+      }
+
+      // ===== Pointer Interaction: Drag Planisphere Wheel or Click Constellation =====
+      function getCanvasCoords(canvas, evt) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
+      }
+
+      planisphereCanvas.addEventListener('pointerdown', (e) => {
+        const pt = getCanvasCoords(planisphereCanvas, e);
+        const rect = planisphereCanvas.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const dist = Math.hypot(pt.x - cx, pt.y - cy);
+        const outerR = Math.min(rect.width, rect.height) * 0.475;
+
+        // If clicking inside the star window, check if hitting a constellation first
+        if (dist < outerR * 0.72) {
+          let best = null, bestD = 32;
+          state.constScreenCenters.forEach((item) => {
+            const d = Math.hypot(pt.x - item.x, pt.y - item.y);
+            if (d < bestD) { bestD = d; best = item.id; }
+          });
+          if (best) {
+            state.selectedConstId = best;
+            updatePlanisphereUI();
+            return;
+          }
+        }
+
+        // Otherwise start rotating the date/star wheel!
+        state.draggingWheel = true;
+        state.playing = false;
+        syncPlayNightBtn();
+        state.dragLastAngle = Math.atan2(pt.y - cy, pt.x - cx);
+        planisphereCanvas.setPointerCapture(e.pointerId);
+      });
+
+      planisphereCanvas.addEventListener('pointermove', (e) => {
+        if (!state.draggingWheel) return;
+        const pt = getCanvasCoords(planisphereCanvas, e);
+        const rect = planisphereCanvas.getBoundingClientRect();
+        const ang = Math.atan2(pt.y - rect.height / 2, pt.x - rect.width / 2);
+        let delta = ang - state.dragLastAngle;
+        if (delta > Math.PI) delta -= Math.PI * 2;
+        if (delta < -Math.PI) delta += Math.PI * 2;
+        state.dragLastAngle = ang;
+
+        // Rotating counter-clockwise (delta < 0) advances time (LST increases)
+        const deltaHours = (-delta / (Math.PI * 2)) * 24;
+        state.minutes = ((state.minutes + deltaHours * 60) % 1440 + 1440) % 1440;
+        clearSeasonHighlight();
+        updatePlanisphereUI();
+      });
+
+      planisphereCanvas.addEventListener('pointerup', (e) => {
+        if (state.draggingWheel) {
+          state.draggingWheel = false;
+          try { planisphereCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      planisphereCanvas.addEventListener('pointercancel', () => {
+        state.draggingWheel = false;
+      });
+
+      // Polaris canvas click (Practice mode)
+      polarisCanvas.addEventListener('pointerdown', (e) => {
+        if (!state.polarisPractice || state.polarisPracticeFound) return;
+        const pt = getCanvasCoords(polarisCanvas, e);
+        let hit = null, bestD = 22;
+        state.polarisScreenStars.forEach((s) => {
+          const d = Math.hypot(pt.x - s.x, pt.y - s.y);
+          if (d < bestD) { bestD = d; hit = s; }
+        });
+        const promptEl = document.getElementById('practicePromptText');
+        if (!hit) return;
+        if (hit.isPolaris) {
+          state.polarisPracticeFound = true;
+          promptEl.textContent = '🎉 太棒了！你成功找到北極星了！畫面已顯示延伸 5 倍的驗證連線。';
+        } else {
+          promptEl.textContent = '❌ 再試一次！提示：從北斗七星勺口延伸 5 倍，或從仙后座 W 交點連向中間星延伸 5 倍。';
+        }
+      });
+
+      // ===== Event Listeners =====
+      function clearSeasonHighlight() {
+        document.querySelectorAll('.season-btn').forEach((b) => b.classList.remove('active'));
+      }
+
+      function syncPlayNightBtn() {
+        const btn = document.getElementById('playNightBtn');
+        btn.textContent = state.playing ? '⏸ 暫停轉動' : '▶ 播放一夜星空轉動';
+        btn.className = state.playing ? 'btn btn-amber' : 'btn btn-primary';
+      }
+
+      document.querySelectorAll('.season-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const m = Number(btn.dataset.month);
+          const d = Number(btn.dataset.day);
+          const h = Number(btn.dataset.hour);
+          state.dayOfYear = monthDayToDayOfYear(m, d);
+          state.minutes = h * 60;
+          state.playing = false;
+          syncPlayNightBtn();
+          clearSeasonHighlight();
+          btn.classList.add('active');
+          updatePlanisphereUI();
+        });
+      });
+
+      document.getElementById('dateSlider').addEventListener('input', (e) => {
+        state.dayOfYear = Number(e.target.value);
+        clearSeasonHighlight();
+        updatePlanisphereUI();
+      });
+
+      document.getElementById('timeSlider').addEventListener('input', (e) => {
+        state.minutes = Number(e.target.value);
+        clearSeasonHighlight();
+        updatePlanisphereUI();
+      });
+
+      document.getElementById('playNightBtn').addEventListener('click', () => {
+        state.playing = !state.playing;
+        syncPlayNightBtn();
+      });
+
+      document.getElementById('stepHourBtn').addEventListener('click', () => {
+        state.minutes = (state.minutes + 60) % 1440;
+        clearSeasonHighlight();
+        updatePlanisphereUI();
+      });
+
+      document.getElementById('stepMonthBtn').addEventListener('click', () => {
+        state.dayOfYear = (state.dayOfYear + 30) % 365;
+        clearSeasonHighlight();
+        updatePlanisphereUI();
+      });
+
+      document.getElementById('nowBtn').addEventListener('click', () => {
+        const now = new Date();
+        state.dayOfYear = monthDayToDayOfYear(now.getMonth() + 1, now.getDate());
+        state.minutes = now.getHours() * 60 + now.getMinutes();
+        state.playing = false;
+        syncPlayNightBtn();
+        clearSeasonHighlight();
+        updatePlanisphereUI();
+      });
+
+      document.querySelectorAll('.facing-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.facingRotDeg = Number(btn.dataset.rot);
+          document.querySelectorAll('.facing-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          updatePlanisphereUI();
+        });
+      });
+
+      document.getElementById('chkLines').addEventListener('change', (e) => { state.showLines = e.target.checked; });
+      document.getElementById('chkAsterisms').addEventListener('change', (e) => { state.showAsterisms = e.target.checked; });
+      document.getElementById('chkPolarisGuide').addEventListener('change', (e) => { state.showPolarisGuide = e.target.checked; });
+      document.getElementById('chkMilkyWay').addEventListener('change', (e) => { state.showMilkyWay = e.target.checked; });
+
+      // Polaris Lab Listeners
+      document.getElementById('methodDipperBtn').addEventListener('click', () => {
+        state.polarisMethod = 'dipper';
+        state.polarisPractice = false;
+        state.polarisAngleDeg = 170; // Spring high Dipper
+        updatePolarisUI();
+      });
+
+      document.getElementById('methodCassBtn').addEventListener('click', () => {
+        state.polarisMethod = 'cass';
+        state.polarisPractice = false;
+        state.polarisAngleDeg = 350; // Autumn high Cassiopeia
+        updatePolarisUI();
+      });
+
+      function startPolarisPractice() {
+        state.polarisPractice = true;
+        state.polarisPracticeFound = false;
+        state.polarisSpinning = false;
+        document.getElementById('togglePolarisSpinBtn').textContent = '▶ 播放逆時針旋轉';
+        state.polarisAngleDeg = Math.floor(Math.random() * 360);
+        document.getElementById('practicePromptText').textContent = '請在左側北方星空中，直接點擊你認為是「北極星」的那顆星！';
+        updatePolarisUI();
+      }
+
+      document.getElementById('practicePolarisBtn').addEventListener('click', startPolarisPractice);
+      document.getElementById('nextPracticeBtn').addEventListener('click', startPolarisPractice);
+
+      document.getElementById('polarisAngleSlider').addEventListener('input', (e) => {
+        state.polarisAngleDeg = Number(e.target.value);
+        updatePolarisUI();
+      });
+
+      document.getElementById('togglePolarisSpinBtn').addEventListener('click', () => {
+        state.polarisSpinning = !state.polarisSpinning;
+        const btn = document.getElementById('togglePolarisSpinBtn');
+        btn.textContent = state.polarisSpinning ? '⏸ 暫停旋轉' : '▶ 播放逆時針旋轉';
+        btn.className = state.polarisSpinning ? 'btn btn-amber' : 'btn btn-primary';
+      });
+
+      document.querySelectorAll('#polarisStepsWrap .step-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          state.polarisStep = Number(card.dataset.step);
+          updatePolarisUI();
+        });
+      });
+
+      // ===== Tabs Navigation =====
+      const tabs = {
+        planisphere: { btn: document.getElementById('tabPlanisphereBtn'), view: document.getElementById('planisphereView') },
+        polaris: { btn: document.getElementById('tabPolarisBtn'), view: document.getElementById('polarisView') },
+        knowledge: { btn: document.getElementById('tabKnowledgeBtn'), view: document.getElementById('knowledgeView') },
+        quiz: { btn: document.getElementById('tabQuizBtn'), view: document.getElementById('quizView') }
+      };
+
+      function switchTab(key) {
+        Object.entries(tabs).forEach(([k, item]) => {
+          const active = k === key;
+          item.view.classList.toggle('hidden', !active);
+          item.btn.classList.toggle('active', active);
+        });
+      }
+
+      tabs.planisphere.btn.addEventListener('click', () => switchTab('planisphere'));
+      tabs.polaris.btn.addEventListener('click', () => switchTab('polaris'));
+      tabs.knowledge.btn.addEventListener('click', () => switchTab('knowledge'));
+      tabs.quiz.btn.addEventListener('click', () => switchTab('quiz'));
+      document.getElementById('backPlanisphereBtn').addEventListener('click', () => switchTab('planisphere'));
+
+      document.querySelectorAll('.jump-season-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.dayOfYear = monthDayToDayOfYear(Number(btn.dataset.month), Number(btn.dataset.day));
+          state.minutes = Number(btn.dataset.hour) * 60;
+          state.playing = false;
+          syncPlayNightBtn();
+          switchTab('planisphere');
+          updatePlanisphereUI();
+        });
+      });
+
+      // ===== Quiz Rendering =====
+      function renderQuiz() {
+        const wrap = document.getElementById('quizContainer');
+        document.getElementById('quizTotal').textContent = QUIZ_DATA.length;
+        let score = 0;
+        wrap.innerHTML = '';
+
+        QUIZ_DATA.forEach((item, qi) => {
+          const chosen = quizAnswers[qi];
+          if (chosen === item.answer) score++;
+
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+
+          const qEl = document.createElement('div');
+          qEl.className = 'quiz-q';
+          qEl.textContent = item.q;
+          div.appendChild(qEl);
+
+          const opts = document.createElement('div');
+          opts.className = 'quiz-opts';
+          item.options.forEach((txt, oi) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-opt';
+            if (chosen !== null) {
+              btn.disabled = true;
+              if (oi === item.answer) btn.classList.add('correct');
+              else if (oi === chosen) btn.classList.add('wrong');
+              else btn.classList.add('muted');
+            }
+            btn.textContent = `${['A', 'B', 'C', 'D'][oi]}. ${txt}`;
+            btn.addEventListener('click', () => {
+              if (quizAnswers[qi] !== null) return;
+              quizAnswers[qi] = oi;
+              renderQuiz();
+            });
+            opts.appendChild(btn);
+          });
+          div.appendChild(opts);
+
+          if (chosen !== null) {
+            const fb = document.createElement('div');
+            const ok = chosen === item.answer;
+            fb.className = `quiz-fb ${ok ? 'ok' : 'no'}`;
+            fb.textContent = `${ok ? '✅ 答對了！' : '❌ 再想想看：'}${item.explain}`;
+            div.appendChild(fb);
+          }
+
+          wrap.appendChild(div);
+        });
+
+        document.getElementById('quizScore').textContent = score;
+      }
+
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+        renderQuiz();
+      });
+
+      // ===== Main Animation Loop =====
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (state.playing && !state.draggingWheel) {
+          state.minutes = (state.minutes + dt * 90) % 1440; // ~1.5 hr per sec
+          updatePlanisphereUI();
+        }
+
+        if (state.polarisSpinning) {
+          state.polarisAngleDeg = (state.polarisAngleDeg + dt * 28) % 360;
+          updatePolarisUI();
+        }
+
+        if (!tabs.planisphere.view.classList.contains('hidden')) {
+          drawPlanisphere();
+        }
+        if (!tabs.polaris.view.classList.contains('hidden')) {
+          drawPolarisLab();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      // ===== Init =====
+      state.polarisAngleDeg = 170;
+      updatePlanisphereUI();
+      updatePolarisUI();
+      renderQuiz();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
