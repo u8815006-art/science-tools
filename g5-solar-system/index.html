@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>太陽系八大行星探索儀｜國小五上自然互動教具</title>
+  <style>
+    :root {
+      --bg: #f0f6fc;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(110deg, #0b1120 0%, #1e1b4b 48%, #312e81 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22);
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link,
+    .nav-btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .nav-link {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e0f2fe;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.26); }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: #1e1b4b;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body { padding: 16px; }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover { background: #e2e8f0; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-amber {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-amber:hover { background: #d97706; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .pill-blue { background: var(--primary-soft); color: var(--primary-dark); }
+    .pill-amber { background: var(--amber-soft); color: #92400e; }
+    .pill-emerald { background: var(--emerald-soft); color: #065f46; }
+    .pill-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .pill-rose { background: var(--rose-soft); color: #9f1239; }
+
+    /* Orbit Tab Layout */
+    .orbit-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.78fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .orbit-layout { grid-template-columns: 1fr; }
+    }
+
+    .space-stage {
+      background: radial-gradient(circle at center, #121c38 0%, #080d1e 65%, #030612 100%);
+      width: 100%;
+      height: 490px;
+      position: relative;
+      user-select: none;
+    }
+
+    @media (max-width: 640px) {
+      .space-stage { height: 370px; }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    #solarCanvas { cursor: pointer; }
+
+    .planet-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border-top: 1px solid var(--border);
+    }
+
+    .p-chip {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .p-chip:hover { border-color: #93c5fd; background: #eff6ff; }
+    .p-chip.active {
+      background: #1e3a8a;
+      border-color: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.26);
+    }
+
+    .p-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Filter bar */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover { background: #e2e8f0; }
+    .filter-pill.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    /* Planet Detail Card */
+    .planet-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .planet-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: radial-gradient(circle at center, #172554, #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+
+    .metric-label {
+      font-size: 0.74rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .highlight-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.87rem;
+      color: #1e293b;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-inline input {
+      width: 15px;
+      height: 15px;
+      accent-color: #2563eb;
+    }
+
+    /* Scale Comparison Tab */
+    .scale-stage {
+      background: radial-gradient(ellipse at 15% 50%, #172554 0%, #090e21 60%, #030612 100%);
+      width: 100%;
+      height: 360px;
+      position: relative;
+    }
+
+    .compare-table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    tr:hover td { background: #f8fafc; }
+
+    /* Age & Weight Calculator Tab */
+    .calc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .input-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #1e3a8a;
+    }
+
+    .input-field input {
+      width: 84px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 2px solid #93c5fd;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+      background: #ffffff;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .calc-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .calc-num {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #1d4ed8;
+    }
+
+    .calc-weight {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #059669;
+    }
+
+    /* Order Game & Quiz */
+    .order-slots {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .order-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .slot-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: #f8fafc;
+      transition: all 0.16s ease;
+    }
+
+    .slot-box.filled {
+      border-style: solid;
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .slot-box.current {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .slot-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    .order-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pool-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .pool-btn:hover:not(:disabled) {
+      border-color: #2563eb;
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    .pool-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .pool-btn.shake {
+      border-color: #f43f5e;
+      background: #ffe4e6;
+      color: #9f1239;
+    }
+
+    .quiz-item {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 580px) {
+      .quiz-opts { grid-template-columns: 1fr; }
+    }
+
+    .quiz-opt {
+      font-family: inherit;
+      text-align: left;
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: #60a5fa;
+      background: #eff6ff;
+    }
+
+    .quiz-opt.correct { background: #ecfdf5; border-color: #10b981; color: #065f46; font-weight: 800; }
+    .quiz-opt.wrong { background: #fff1f2; border-color: #f43f5e; color: #9f1239; font-weight: 800; }
+    .quiz-opt.muted { opacity: 0.55; }
+
+    .quiz-fb {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .quiz-fb.ok { background: #d1fae5; color: #065f46; }
+    .quiz-fb.no { background: #ffe4e6; color: #9f1239; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🪐</div>
+        <div>
+          <h1>太陽系八大行星探索儀</h1>
+          <p>國小五上自然｜太陽系成員、類地與類木行星、真實大小比例與公轉互動</p>
+        </div>
+      </div>
+
+      <nav aria-label="主要功能切換">
+        <a href="../index.html" class="nav-link">🏠 回教具首頁</a>
+        <button id="tabOrbitBtn" type="button" class="nav-btn active">🪐 太陽系軌道</button>
+        <button id="tabScaleBtn" type="button" class="nav-btn">📏 大小與分類比較</button>
+        <button id="tabCalcBtn" type="button" class="nav-btn">🎂 行星年齡體重</button>
+        <button id="tabQuizBtn" type="button" class="nav-btn">🎯 排序與挑戰</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: Interactive Solar System Orbits -->
+    <section id="orbitView" class="stack">
+      <!-- Top Control Strip -->
+      <div class="card">
+        <div class="card-body" style="padding:12px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div class="btn-row">
+            <button id="playPauseBtn" type="button" class="btn btn-amber">⏸ 暫停公轉</button>
+            <div class="btn-row" style="gap:4px; background:#f1f5f9; padding:3px; border-radius:10px;">
+              <button type="button" class="btn speed-btn" data-speed="0.4" style="border:none; padding:4px 10px;">慢</button>
+              <button type="button" class="btn speed-btn btn-primary" data-speed="1" style="border:none; padding:4px 10px;">中</button>
+              <button type="button" class="btn speed-btn" data-speed="2.5" style="border:none; padding:4px 10px;">快</button>
+            </div>
+            <button id="zoomInnerBtn" type="button" class="btn">🔍 聚焦內行星（水金地火）</button>
+          </div>
+
+          <div class="filter-pills" id="groupFilter">
+            <button type="button" class="filter-pill active" data-group="all">全部成員</button>
+            <button type="button" class="filter-pill" data-group="terrestrial">🪨 類地行星（岩石）</button>
+            <button type="button" class="filter-pill" data-group="jovian">💨 類木行星（氣體／冰）</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Stage + Planet Info Card -->
+      <div class="orbit-layout">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span>🌌</span> 太陽系動態公轉示意圖（點擊任意天體查看圖鑑）</div>
+            <div class="btn-row" style="gap:12px;">
+              <label class="check-inline"><input id="chkLabels" type="checkbox" checked /> 顯示名稱</label>
+              <label class="check-inline"><input id="chkBelt" type="checkbox" checked /> 小行星帶</label>
+            </div>
+          </div>
+          <div class="space-stage" id="solarContainer">
+            <canvas id="solarCanvas"></canvas>
+          </div>
+          <div class="planet-bar" id="planetQuickBar"></div>
+        </div>
+
+        <!-- Right Info Panel -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span>📋</span> 天體探索圖鑑</div>
+              <span id="bodyTypeBadge" class="pill pill-emerald">類地行星（岩石）</span>
+            </div>
+            <div class="card-body stack" id="planetDetailPanel"></div>
+          </div>
+
+          <div class="card" id="groupSummaryCard">
+            <div class="card-body" style="padding:14px 16px;">
+              <div style="font-weight:800; font-size:0.92rem; color:#1e3a8a; margin-bottom:6px;" id="groupSummaryTitle">
+                💡 太陽系組成重點
+              </div>
+              <p style="font-size:0.85rem; color:#334155;" id="groupSummaryText">
+                太陽系由中心的<strong>太陽（恆星）</strong>、圍繞太陽公轉的<strong>八大行星</strong>，以及衛星、矮行星、小行星、彗星等天體組成。由內而外依序為：<strong>水、金、地、火、木、土、天、海</strong>。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: True Size Scale & Classification Comparison -->
+    <section id="scaleView" class="hidden stack">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>📏</span> 真實直徑比例排排站（感受行星與太陽的巨大差距！）</div>
+          <div class="btn-row">
+            <button id="scalePlanetsOnlyBtn" type="button" class="btn btn-primary">八大行星比大小</button>
+            <button id="scaleWithSunBtn" type="button" class="btn">☀️ 加入太陽比大小（震撼！）</button>
+          </div>
+        </div>
+        <div class="scale-stage" id="scaleContainer">
+          <canvas id="scaleCanvas"></canvas>
+        </div>
+        <div class="card-body" style="background:#f8fafc; border-top:1px solid #e2e8f0; padding:12px 16px; font-size:0.86rem; color:#334155;">
+          <span id="scaleCaption">
+            💡 觀察重點：<strong>木星</strong>是太陽系體積最大的行星，直徑約為地球的 <strong>11.2 倍</strong>（內部體積可以塞下超過 <strong>1,300 顆地球</strong>！）；最小的則是<strong>水星</strong>，直徑只有地球的 0.38 倍。
+          </span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>📊</span> 類地行星 vs. 類木行星 重點比較表（段考必背）</div>
+        </div>
+        <div class="card-body compare-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th>🪨 類地行星（內行星）</th>
+                <th>💨 類木行星（外行星）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>包含行星</strong></td>
+                <td>水星、金星、地球、火星（位於小行星帶內側）</td>
+                <td>木星、土星、天王星、海王星（位於小行星帶外側）</td>
+              </tr>
+              <tr>
+                <td><strong>主要組成</strong></td>
+                <td>岩石與金屬為主，有固體表面</td>
+                <td>氣體（木、土）或冰／氣體（天、海）為主，沒有固體地面</td>
+              </tr>
+              <tr>
+                <td><strong>體積大小</strong></td>
+                <td>較小（地球最大，水星最小）</td>
+                <td>非常龐大（木星最大，海王星直徑也是地球約 3.9 倍）</td>
+              </tr>
+              <tr>
+                <td><strong>行星環（光環）</strong></td>
+                <td>通通沒有光環</td>
+                <td>四顆都有光環（其中以<strong>土星環</strong>最寬大明亮）</td>
+              </tr>
+              <tr>
+                <td><strong>衛星數量</strong></td>
+                <td>很少（水、金 0 顆；地球 1 顆；火星 2 顆）</td>
+                <td>非常多（木星與土星都擁有數十至上百顆衛星）</td>
+              </tr>
+              <tr>
+                <td><strong>公轉一圈時間</strong></td>
+                <td>較短（88 天 ～ 1.88 地球年）</td>
+                <td>非常長（11.9 年 ～ 164.8 地球年）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Planetary Age & Weight Lab -->
+    <section id="calcView" class="hidden stack">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>🎂</span> 趣味實驗室：如果你住在別的行星，今年幾歲？體重幾公斤？</div>
+        </div>
+        <div class="card-body stack">
+          <div class="calc-controls">
+            <label class="input-field">
+              <span>我在地球的年齡：</span>
+              <input id="ageInput" type="number" min="1" max="120" value="11" />
+              <span>歲</span>
+            </label>
+            <label class="input-field">
+              <span>我在地球的體重：</span>
+              <input id="weightInput" type="number" min="10" max="200" value="35" />
+              <span>公斤</span>
+            </label>
+            <div style="font-size:0.84rem; color:#1e40af;">
+              💡 原理：行星<strong>公轉太陽一圈＝該行星的 1 年</strong>！離太陽越近轉得越快，歲數就越大；表面重力越強，體重數字就越大！
+            </div>
+          </div>
+
+          <div class="calc-grid" id="calcGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Ordering Game & Quiz -->
+    <section id="quizView" class="hidden stack">
+      <!-- Ordering Game -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>🚀</span> 任務一：由近到遠排出八大行星順序！</div>
+          <button id="resetOrderBtn" type="button" class="btn">🔄 重新洗牌</button>
+        </div>
+        <div class="card-body">
+          <div style="font-size:0.9rem; color:#334155;" id="orderPrompt">
+            請從下方打亂的行星卡片中，依序點選距離太陽 <strong>第 1 近 → 第 8 遠</strong> 的行星！（口訣提示：水金地火、木土天海）
+          </div>
+          <div class="order-slots" id="orderSlots"></div>
+          <div class="order-pool" id="orderPool"></div>
+        </div>
+      </div>
+
+      <!-- Multiple Choice Quiz -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>🎯</span> 任務二：太陽系隨堂挑戰</div>
+          <span class="pill pill-blue">得分：<span id="quizScore">0</span> / <span id="quizTotal">6</span></span>
+        </div>
+        <div class="card-body">
+          <div id="quizContainer"></div>
+          <div class="btn-row" style="justify-content:space-between; padding-top:12px; border-top:1px solid #e2e8f0;">
+            <button id="resetQuizBtn" type="button" class="btn">🔄 重新作答</button>
+            <button id="backOrbitBtn" type="button" class="btn btn-primary">回到太陽系軌道</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // ===== Solar System Scientific Data =====
+      const BODIES = [
+        {
+          id: 'sun',
+          name: '太陽',
+          en: 'Sun',
+          group: 'star',
+          groupLabel: '恆星（太陽系中心）',
+          color: '#fde047',
+          accent: '#f59e0b',
+          diamEarth: 109.2,
+          orbitRank: 0,
+          au: 0,
+          periodYears: 0,
+          periodText: '太陽系中心（不繞行星公轉）',
+          rotationText: '約 25～35 天',
+          moons: '（吸引八大行星繞行）',
+          rings: '無',
+          gravity: 27.9,
+          orbitRadiusNorm: 0,
+          visualR: 28,
+          angularSpeed: 0,
+          summary: '太陽是太陽系裡唯一的「恆星」，會自行發光與發熱，也是距離地球最近的恆星！它的質量佔了整個太陽系的 99.8% 以上，用強大引力牽引著八大行星。',
+          fact: '太陽直徑大約是地球的 109 倍，裡面可以裝進約 130 萬顆地球！'
+        },
+        {
+          id: 'mercury',
+          name: '水星',
+          en: 'Mercury',
+          group: 'terrestrial',
+          groupLabel: '類地行星（岩石）',
+          color: '#a8a29e',
+          accent: '#78716c',
+          diamEarth: 0.38,
+          orbitRank: 1,
+          au: 0.39,
+          periodYears: 0.241,
+          periodText: '約 88 地球天（最快！）',
+          rotationText: '約 58.6 地球天',
+          moons: '0 顆',
+          rings: '無',
+          gravity: 0.38,
+          orbitRadiusNorm: 0.145,
+          visualR: 6.5,
+          angularSpeed: 1.95,
+          summary: '距離太陽最近、體積最小的八大行星。表面幾乎沒有大氣層，布滿類似月球的隕石坑，白天極熱（約 430°C）、夜晚極冷（約 -180°C），日夜溫差最大！',
+          fact: '雖然名字有「水」，但水星表面非常乾燥，並沒有液態水海洋喔！'
+        },
+        {
+          id: 'venus',
+          name: '金星',
+          en: 'Venus',
+          group: 'terrestrial',
+          groupLabel: '類地行星（岩石）',
+          color: '#fcd34d',
+          accent: '#d97706',
+          diamEarth: 0.95,
+          orbitRank: 2,
+          au: 0.72,
+          periodYears: 0.615,
+          periodText: '約 225 地球天',
+          rotationText: '約 243 天（反向：由東向西自轉！）',
+          moons: '0 顆',
+          rings: '無',
+          gravity: 0.90,
+          orbitRadiusNorm: 0.215,
+          visualR: 9.5,
+          angularSpeed: 1.35,
+          summary: '太陽系中表面溫度最高的行星（約 460°C）！濃密的二氧化碳大氣層造成超強溫室效應。因為雲層反光能力極強，在地球夜空中看起來非常明亮（又稱啟明星或太白金星）。',
+          fact: '金星是唯一「由東向西」反向自轉的行星，在金星上太陽是從西邊升起的！'
+        },
+        {
+          id: 'earth',
+          name: '地球',
+          en: 'Earth',
+          group: 'terrestrial',
+          groupLabel: '類地行星（岩石）',
+          color: '#38bdf8',
+          accent: '#22c55e',
+          diamEarth: 1.0,
+          orbitRank: 3,
+          au: 1.0,
+          periodYears: 1.0,
+          periodText: '1 年（約 365.25 天）',
+          rotationText: '1 天（約 24 小時）',
+          moons: '1 顆（月球）',
+          rings: '無',
+          gravity: 1.0,
+          orbitRadiusNorm: 0.295,
+          visualR: 10.2,
+          angularSpeed: 1.0,
+          summary: '我們的家園！距離太陽適中，擁有液態水、適宜的溫度與富含氧氣的大氣層，是目前太陽系中唯一已知孕育豐富生命的行星。',
+          fact: '地球表面超過 70% 被藍色海洋覆蓋，從太空看像一顆美麗的藍色彈珠。'
+        },
+        {
+          id: 'mars',
+          name: '火星',
+          en: 'Mars',
+          group: 'terrestrial',
+          groupLabel: '類地行星（岩石）',
+          color: '#f97316',
+          accent: '#c2410c',
+          diamEarth: 0.53,
+          orbitRank: 4,
+          au: 1.52,
+          periodYears: 1.88,
+          periodText: '約 687 地球天（1.88 年）',
+          rotationText: '約 24 小時 37 分（跟地球很像！）',
+          moons: '2 顆',
+          rings: '無',
+          gravity: 0.38,
+          orbitRadiusNorm: 0.375,
+          visualR: 8.2,
+          angularSpeed: 0.72,
+          summary: '表面土壤富含氧化鐵（就像鐵生鏽），因此呈現獨特的橘紅色！擁有太陽系最高的火山（奧林帕斯山）與兩極冰冠，是人類探測車最常拜訪的行星。',
+          fact: '火星和木星軌道之間，有一條由大量岩石碎片組成的「小行星帶」！'
+        },
+        {
+          id: 'jupiter',
+          name: '木星',
+          en: 'Jupiter',
+          group: 'jovian',
+          groupLabel: '類木行星（氣體巨行星）',
+          color: '#fdba74',
+          accent: '#b45309',
+          diamEarth: 11.2,
+          orbitRank: 5,
+          au: 5.2,
+          periodYears: 11.86,
+          periodText: '約 11.9 地球年',
+          rotationText: '約 9 小時 55 分（八大行星自轉最快！）',
+          moons: '超過 90 顆（含四大伽利略衛星）',
+          rings: '有（極暗淡）',
+          gravity: 2.53,
+          orbitRadiusNorm: 0.545,
+          visualR: 20,
+          angularSpeed: 0.38,
+          summary: '太陽系體積與質量最大的行星！主要由氫氣與氦氣組成，表面有明顯的條紋雲帶，以及一個比整個地球還要大的巨型氣旋風暴——「大紅斑」。',
+          fact: '木星雖然最大，卻是八大行星裡自轉最快的，一天還不到 10 小時！'
+        },
+        {
+          id: 'saturn',
+          name: '土星',
+          en: 'Saturn',
+          group: 'jovian',
+          groupLabel: '類木行星（氣體巨行星）',
+          color: '#fde68a',
+          accent: '#ca8a04',
+          diamEarth: 9.45,
+          orbitRank: 6,
+          au: 9.54,
+          periodYears: 29.46,
+          periodText: '約 29.5 地球年',
+          rotationText: '約 10 小時 33 分',
+          moons: '超過 140 顆（含土衛六泰坦）',
+          rings: '有（最寬大明亮！）',
+          gravity: 1.07,
+          orbitRadiusNorm: 0.685,
+          visualR: 17,
+          hasBrightRing: true,
+          angularSpeed: 0.25,
+          summary: '體積第二大的行星，以寬大華麗的「土星環」聞名！土星環其實是由數十億塊大小不一的冰塊與岩石微粒繞著土星旋轉形成的。',
+          fact: '土星的平均密度比水還小，如果宇宙裡有一個超大浴缸，土星甚至會浮在水面上！'
+        },
+        {
+          id: 'uranus',
+          name: '天王星',
+          en: 'Uranus',
+          group: 'jovian',
+          groupLabel: '類木行星（冰巨行星）',
+          color: '#67e8f9',
+          accent: '#0891b2',
+          diamEarth: 4.01,
+          orbitRank: 7,
+          au: 19.2,
+          periodYears: 84.01,
+          periodText: '約 84 地球年',
+          rotationText: '約 17 小時 14 分（幾乎「躺著」自轉！）',
+          moons: '28 顆',
+          rings: '有（細暗光環）',
+          gravity: 0.89,
+          orbitRadiusNorm: 0.815,
+          visualR: 13.5,
+          hasTiltRing: true,
+          angularSpeed: 0.16,
+          summary: '大氣中含有甲烷會吸收紅光，讓它呈現夢幻的淡青藍色。最奇特的是自轉軸傾斜了約 98 度，彷彿「橫躺」在公轉軌道上滾動前進！',
+          fact: '因為幾乎躺著公轉，天王星的南北極會輪流經歷長達 42 年的永晝與 42 年的永夜！'
+        },
+        {
+          id: 'neptune',
+          name: '海王星',
+          en: 'Neptune',
+          group: 'jovian',
+          groupLabel: '類木行星（冰巨行星）',
+          color: '#3b82f6',
+          accent: '#1d4ed8',
+          diamEarth: 3.88,
+          orbitRank: 8,
+          au: 30.06,
+          periodYears: 164.8,
+          periodText: '約 164.8 地球年（最久！）',
+          rotationText: '約 16 小時 6 分',
+          moons: '16 顆',
+          rings: '有（極暗淡光環）',
+          gravity: 1.14,
+          orbitRadiusNorm: 0.935,
+          visualR: 13,
+          angularSpeed: 0.11,
+          summary: '距離太陽最遠的八大行星，呈現深邃的寶藍色。大氣層風速可達每小時 2,000 公里以上，擁有太陽系中最猛烈的超級暴風！',
+          fact: '海王星距離太陽超遠，從 1846 年被發現到 2011 年，才剛好繞完太陽一整圈！'
+        }
+      ];
+
+      const PLANETS_ONLY = BODIES.filter((b) => b.orbitRank > 0);
+
+      const QUIZ_DATA = [
+        {
+          q: '1. 下列太陽系成員中，哪一個是會自己發光、發熱的「恆星」？',
+          options: ['木星', '太陽', '月球', '金星'],
+          answer: 1,
+          explain: '太陽是太陽系中唯一的恆星；行星（木星、金星）與衛星（月球）本身不會發光，都是反射太陽光。'
+        },
+        {
+          q: '2. 距離太陽由近到遠，哪一組八大行星的排列順序完全正確？',
+          options: [
+            '水星 → 火星 → 地球 → 金星',
+            '水星 → 金星 → 地球 → 火星',
+            '金星 → 水星 → 地球 → 火星',
+            '地球 → 火星 → 木星 → 金星'
+          ],
+          answer: 1,
+          explain: '記憶口訣「水金地火、木土天海」，內側四顆依序是水星、金星、地球、火星。'
+        },
+        {
+          q: '3. 太陽系中，由大量岩石碎片組成的「小行星帶」位在哪兩顆行星的軌道之間？',
+          options: [
+            '地球與火星之間',
+            '火星與木星之間',
+            '木星與土星之間',
+            '天王星與海王星之間'
+          ],
+          answer: 1,
+          explain: '小行星帶位在火星（最後一顆類地行星）與木星（第一顆類木行星）的軌道之間！'
+        },
+        {
+          q: '4. 關於「類地行星」與「類木行星」的比較，下列哪一個敘述是正確的？',
+          options: [
+            '類地行星的體積普遍比類木行星大',
+            '地球與火星屬於類木行星',
+            '類木行星體積龐大、衛星眾多且都有光環',
+            '土星是唯一有固體岩石表面的類木行星'
+          ],
+          answer: 2,
+          explain: '木、土、天、海屬於類木行星，共同特徵是體積龐大、以氣體或冰為主、衛星眾多且都具有光環。'
+        },
+        {
+          q: '5. 八大行星中，體積最大的是哪一顆？光環最寬大明亮的又是哪一顆？',
+          options: [
+            '最大：木星；最明顯光環：土星',
+            '最大：土星；最明顯光環：木星',
+            '最大：地球；最明顯光環：天王星',
+            '最大：海王星；最明顯光環：土星'
+          ],
+          answer: 0,
+          explain: '木星直徑約為地球 11.2 倍，是八大行星中最大的；土星則以寬大華麗的冰晶光環最聞名。'
+        },
+        {
+          q: '6. 如果一位小朋友今年 11 歲，他在哪一顆行星上換算起來「歲數會最大（繞太陽圈數最多）」？',
+          options: ['水星', '地球', '木星', '海王星'],
+          answer: 0,
+          explain: '水星距離太陽最近，每 88 天就公轉一圈（過 1 年），所以 11 個地球年在水星上相當於 45 歲以上！'
+        }
+      ];
+
+      // ===== App State =====
+      const state = {
+        playing: true,
+        speed: 1,
+        zoomInner: false,
+        groupFilter: 'all', // 'all' | 'terrestrial' | 'jovian'
+        showLabels: true,
+        showBelt: true,
+        selectedId: 'earth',
+        angles: {
+          mercury: 0.4,
+          venus: 2.1,
+          earth: 4.1,
+          mars: 5.4,
+          jupiter: 0.9,
+          saturn: 2.7,
+          uranus: 4.7,
+          neptune: 5.9
+        },
+        hitTargets: [],
+        scaleWithSun: false
+      };
+
+      // Deterministic starfield & asteroid belt particles
+      const STARS = Array.from({ length: 130 }, (_, i) => ({
+        x: ((i * 73 + 19) % 1000) / 1000,
+        y: ((i * 41 + 37) % 1000) / 1000,
+        r: i % 4 === 0 ? 1.4 : 0.85,
+        a: 0.25 + ((i * 17) % 55) / 100
+      }));
+
+      const ASTEROIDS = Array.from({ length: 150 }, (_, i) => ({
+        angle: (i / 150) * Math.PI * 2 + ((i * 19) % 10) * 0.02,
+        rNorm: 0.435 + ((i * 31) % 100) / 100 * 0.045,
+        size: 0.9 + (i % 3) * 0.45,
+        alpha: 0.35 + ((i * 13) % 45) / 100
+      }));
+
+      // ===== Canvas Helper =====
+      function setupCanvas(canvas, container) {
+        const rect = container.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(260, Math.floor(rect.width));
+        const h = Math.max(240, Math.floor(rect.height));
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      // Draw textured planet sphere helper
+      function drawPlanetSphere(ctx, body, x, y, r, dimmed) {
+        ctx.save();
+        if (dimmed) ctx.globalAlpha = 0.22;
+
+        // Back half of Saturn/Uranus ring
+        if (body.hasBrightRing) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(-0.32);
+          ctx.strokeStyle = 'rgba(253, 230, 138, 0.72)';
+          ctx.lineWidth = Math.max(2, r * 0.26);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 2.05, r * 0.62, 0, Math.PI, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (body.hasTiltRing) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(1.38);
+          ctx.strokeStyle = 'rgba(165, 243, 252, 0.55)';
+          ctx.lineWidth = Math.max(1.2, r * 0.12);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 1.65, r * 0.42, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Main sphere gradient
+        const grad = ctx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.12, x, y, r);
+        if (body.id === 'sun') {
+          grad.addColorStop(0, '#fef9c3');
+          grad.addColorStop(0.55, '#fde047');
+          grad.addColorStop(1, '#f59e0b');
+        } else {
+          grad.addColorStop(0, body.color);
+          grad.addColorStop(0.8, body.accent);
+          grad.addColorStop(1, '#0f172a');
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Surface feature accents
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        if (body.id === 'earth') {
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.85)';
+          ctx.beginPath();
+          ctx.ellipse(x - r * 0.2, y - r * 0.15, r * 0.42, r * 0.26, 0.4, 0, Math.PI * 2);
+          ctx.ellipse(x + r * 0.32, y + r * 0.25, r * 0.32, r * 0.24, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (body.id === 'jupiter') {
+          ctx.fillStyle = 'rgba(180, 83, 9, 0.45)';
+          ctx.fillRect(x - r, y - r * 0.52, r * 2, r * 0.22);
+          ctx.fillRect(x - r, y - r * 0.08, r * 2, r * 0.25);
+          ctx.fillRect(x - r, y + r * 0.35, r * 2, r * 0.2);
+          // Great Red Spot
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.ellipse(x + r * 0.28, y + r * 0.2, r * 0.24, r * 0.14, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (body.id === 'mars') {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.fillRect(x - r * 0.45, y - r, r * 0.9, r * 0.2);
+        }
+        ctx.restore();
+
+        // Front half of Saturn ring
+        if (body.hasBrightRing) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(-0.32);
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.88)';
+          ctx.lineWidth = Math.max(2, r * 0.26);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 2.05, r * 0.62, 0, 0, Math.PI);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // ===== Draw Tab 1: Solar System Orbit Canvas =====
+      const solarCanvas = document.getElementById('solarCanvas');
+      const solarContainer = document.getElementById('solarContainer');
+
+      function drawSolarSystem(timeMs) {
+        const { ctx, w, h } = setupCanvas(solarCanvas, solarContainer);
+        ctx.clearRect(0, 0, w, h);
+
+        // Background stars
+        STARS.forEach((s) => {
+          ctx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const zoomFactor = state.zoomInner ? 2.18 : 1;
+        const maxRx = Math.min(w * 0.46, 390) * zoomFactor;
+        const maxRy = Math.min(h * 0.43, 215) * zoomFactor;
+
+        // Draw Asteroid Belt
+        if (state.showBelt) {
+          const beltDim = state.groupFilter !== 'all';
+          ctx.save();
+          if (beltDim) ctx.globalAlpha = 0.25;
+          ASTEROIDS.forEach((a) => {
+            const rotA = a.angle - (timeMs || 0) * 0.00003 * (state.playing ? state.speed : 0);
+            const ax = cx + Math.cos(rotA) * maxRx * a.rNorm;
+            const ay = cy + Math.sin(rotA) * maxRy * a.rNorm;
+            ctx.fillStyle = `rgba(148, 163, 184, ${a.alpha})`;
+            ctx.beginPath();
+            ctx.arc(ax, ay, a.size, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          if (state.showLabels) {
+            ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
+            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('小行星帶', cx, cy - maxRy * 0.455);
+          }
+          ctx.restore();
+        }
+
+        // Draw Orbit Ellipses
+        PLANETS_ONLY.forEach((p) => {
+          const rx = maxRx * p.orbitRadiusNorm;
+          const ry = maxRy * p.orbitRadiusNorm;
+          const isSelected = p.id === state.selectedId;
+          const matchesFilter = state.groupFilter === 'all' || state.groupFilter === p.group;
+
+          ctx.save();
+          ctx.strokeStyle = isSelected
+            ? 'rgba(253, 224, 71, 0.78)'
+            : matchesFilter
+              ? 'rgba(148, 163, 184, 0.32)'
+              : 'rgba(148, 163, 184, 0.1)';
+          ctx.lineWidth = isSelected ? 2 : 1.1;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Sun glow + sphere
+        const sun = BODIES[0];
+        const sunR = state.zoomInner ? 34 : 26;
+        const pulse = 1 + 0.04 * Math.sin((timeMs || 0) / 420);
+        const sunGlow = ctx.createRadialGradient(cx, cy, sunR * 0.4, cx, cy, sunR * 2.5 * pulse);
+        sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+        sunGlow.addColorStop(0.4, 'rgba(251, 191, 36, 0.42)');
+        sunGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, sunR * 2.5 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawPlanetSphere(ctx, sun, cx, cy, sunR, false);
+
+        state.hitTargets = [{ id: 'sun', x: cx, y: cy, r: sunR + 8 }];
+
+        if (state.selectedId === 'sun') {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, sunR + 7, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        if (state.showLabels) {
+          ctx.fillStyle = '#fef08a';
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('太陽', cx, cy + sunR + 15);
+        }
+
+        // Draw Planets (sort by Y so foreground planets overlap cleanly)
+        const planetDrawList = PLANETS_ONLY.map((p) => {
+          const ang = state.angles[p.id];
+          const px = cx + Math.cos(ang) * maxRx * p.orbitRadiusNorm;
+          const py = cy + Math.sin(ang) * maxRy * p.orbitRadiusNorm;
+          const pr = p.visualR * (state.zoomInner && p.group === 'terrestrial' ? 1.35 : 1);
+          return { p, px, py, pr };
+        }).sort((a, b) => a.py - b.py);
+
+        planetDrawList.forEach(({ p, px, py, pr }) => {
+          const isSelected = p.id === state.selectedId;
+          const dimmed = state.groupFilter !== 'all' && state.groupFilter !== p.group;
+
+          if (isSelected) {
+            ctx.save();
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.2;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.arc(px, py, pr + 7, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+
+          drawPlanetSphere(ctx, p, px, py, pr, dimmed);
+          state.hitTargets.push({ id: p.id, x: px, y: py, r: Math.max(pr + 10, 18) });
+
+          if (state.showLabels && !dimmed) {
+            ctx.fillStyle = isSelected ? '#fde047' : '#e2e8f0';
+            ctx.font = isSelected ? 'bold 12.5px "Noto Sans TC", sans-serif' : 'bold 11px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(p.name, px, py + pr + 15);
+          }
+        });
+      }
+
+      // ===== Draw Tab 2: True Diameter Scale Canvas =====
+      const scaleCanvas = document.getElementById('scaleCanvas');
+      const scaleContainer = document.getElementById('scaleContainer');
+
+      function drawScaleComparison() {
+        const { ctx, w, h } = setupCanvas(scaleCanvas, scaleContainer);
+        ctx.clearRect(0, 0, w, h);
+
+        STARS.slice(0, 60).forEach((s) => {
+          ctx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const midY = h * 0.5;
+
+        if (!state.scaleWithSun) {
+          // True relative diameter of all 8 planets!
+          // Total diameter units sum = 0.38+0.95+1+0.53+11.2+9.45+4.01+3.88 = 31.4 Earth diameters
+          const maxR = Math.min(h * 0.33, (w * 0.68) / 31.4 * 5.6);
+          const pxPerEarthDiam = (maxR * 2) / 11.2;
+
+          // Distribute across width with comfortable spacing
+          const padding = 28;
+          const totalWidth = w - padding * 2;
+          const radii = PLANETS_ONLY.map((p) => Math.max(2.6, (p.diamEarth * pxPerEarthDiam) / 2));
+          const sumD = radii.reduce((acc, r) => acc + r * 2, 0);
+          const gap = Math.max(10, (totalWidth - sumD) / (PLANETS_ONLY.length - 1));
+
+          let curX = padding;
+          PLANETS_ONLY.forEach((p, idx) => {
+            const r = radii[idx];
+            const px = curX + r;
+            drawPlanetSphere(ctx, p, px, midY, r, false);
+
+            // Labels alternating top/bottom for small inner planets so they never overlap!
+            const labelY = idx < 4 ? (idx % 2 === 0 ? midY - 42 : midY + 48) : midY + r + 24;
+            if (idx < 4) {
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(px, idx % 2 === 0 ? midY - r - 3 : midY + r + 3);
+              ctx.lineTo(px, idx % 2 === 0 ? labelY + 12 : labelY - 14);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(p.name, px, labelY);
+
+            ctx.fillStyle = '#93c5fd';
+            ctx.font = '11px "Noto Sans TC", sans-serif';
+            ctx.fillText(`${p.diamEarth}× 地球`, px, labelY + 15);
+
+            curX += r * 2 + gap;
+          });
+        } else {
+          // Include the Sun (109.2x Earth!) on the left edge!
+          const sunR = h * 0.92;
+          const sunX = -sunR + Math.min(w * 0.24, 155);
+          const pxPerEarthDiam = (sunR * 2) / 109.2;
+
+          // Giant Sun glow & limb
+          const glow = ctx.createRadialGradient(sunX, midY, sunR * 0.95, sunX, midY, sunR * 1.12);
+          glow.addColorStop(0, 'rgba(253, 224, 71, 0.95)');
+          glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(sunX, midY, sunR * 1.12, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawPlanetSphere(ctx, BODIES[0], sunX, midY, sunR, false);
+
+          ctx.fillStyle = '#78350f';
+          ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('太陽', 18, midY - 6);
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.fillText('直徑 109 倍地球！', 18, midY + 15);
+
+          // Line up the 8 planets to the right of the Sun
+          const startX = sunX + sunR + 48;
+          const availW = Math.max(180, w - startX - 28);
+          const step = availW / PLANETS_ONLY.length;
+
+          PLANETS_ONLY.forEach((p, idx) => {
+            const px = startX + step * (idx + 0.5);
+            const r = Math.max(1.8, (p.diamEarth * pxPerEarthDiam) / 2);
+            drawPlanetSphere(ctx, p, px, midY, r, false);
+
+            const isTop = idx % 2 === 0;
+            const ly = isTop ? midY - Math.max(46, r + 34) : midY + Math.max(54, r + 36);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(px, isTop ? midY - r - 4 : midY + r + 4);
+            ctx.lineTo(px, isTop ? ly + 12 : ly - 14);
+            ctx.stroke();
+
+            ctx.fillStyle = p.id === 'earth' ? '#38bdf8' : '#f8fafc';
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(p.name, px, ly);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '10.5px "Noto Sans TC", sans-serif';
+            ctx.fillText(`${p.diamEarth}×`, px, ly + 14);
+          });
+        }
+      }
+
+      // ===== Render Planet Detail Panel & Quick Bar =====
+      function renderPlanetQuickBar() {
+        const bar = document.getElementById('planetQuickBar');
+        bar.innerHTML = '';
+        BODIES.forEach((b) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-chip' + (b.id === state.selectedId ? ' active' : '');
+          btn.innerHTML = `<span class="p-dot" style="background:${b.color};"></span>${b.name}`;
+          btn.addEventListener('click', () => {
+            state.selectedId = b.id;
+            renderPlanetQuickBar();
+            renderPlanetDetail();
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderPlanetDetail() {
+        const b = BODIES.find((x) => x.id === state.selectedId) || BODIES[3];
+        const badge = document.getElementById('bodyTypeBadge');
+        badge.textContent = b.groupLabel;
+        badge.className = 'pill ' + (b.group === 'star' ? 'pill-amber' : b.group === 'terrestrial' ? 'pill-emerald' : 'pill-indigo');
+
+        const panel = document.getElementById('planetDetailPanel');
+        panel.innerHTML = `
+          <div class="planet-hero">
+            <div class="planet-avatar">
+              <div style="width:${b.id === 'sun' ? 42 : b.group === 'jovian' ? 38 : 28}px; height:${b.id === 'sun' ? 42 : b.group === 'jovian' ? 38 : 28}px; border-radius:50%; background:radial-gradient(circle at 30% 30%, ${b.color}, ${b.accent}); box-shadow:0 0 14px ${b.color}66;"></div>
+            </div>
+            <div>
+              <div style="font-size:1.25rem; font-weight:900; color:#0f172a;">
+                ${b.name} <span style="font-size:0.85rem; font-weight:600; color:#64748b;">${b.en}</span>
+              </div>
+              <div style="font-size:0.82rem; color:#475569; margin-top:2px;">
+                ${b.orbitRank === 0 ? '太陽系核心恆星' : `距離太陽第 <strong>${b.orbitRank}</strong> 顆行星（約 ${b.au} 天文單位）`}
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">直徑大小（相對地球）</div>
+              <div class="metric-val">${b.diamEarth} 倍地球</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">公轉太陽一圈（一年）</div>
+              <div class="metric-val">${b.periodText}</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">自轉週期</div>
+              <div class="metric-val">${b.rotationText}</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">衛星數 ／ 光環</div>
+              <div class="metric-val">${b.moons} ／ ${b.rings}</div>
+            </div>
+          </div>
+
+          <p style="font-size:0.88rem; color:#334155;">${b.summary}</p>
+
+          <div class="highlight-box">
+            <strong>🌟 課堂冷知識：</strong>${b.fact}
+          </div>
+        `;
+      }
+
+      function updateGroupSummary() {
+        const title = document.getElementById('groupSummaryTitle');
+        const text = document.getElementById('groupSummaryText');
+        if (state.groupFilter === 'terrestrial') {
+          title.textContent = '🪨 類地行星（內行星：水、金、地、火）';
+          text.innerHTML = '位在小行星帶內側，都是<strong>岩石構成</strong>、有固體表面、體積較小、<strong>沒有光環</strong>、衛星很少（0～2 顆），公轉速度也比較快。';
+        } else if (state.groupFilter === 'jovian') {
+          title.textContent = '💨 類木行星（外行星：木、土、天、海）';
+          text.innerHTML = '位在小行星帶外側，主要由<strong>氣體或冰</strong>組成、體積非常龐大、<strong>通通都有光環</strong>（土星最明顯）、衛星非常多，繞太陽一圈需要十幾年到上百年！';
+        } else {
+          title.textContent = '💡 太陽系組成重點';
+          text.innerHTML = '太陽系由中心的<strong>太陽（恆星）</strong>、圍繞太陽公轉的<strong>八大行星</strong>，以及衛星、矮行星、小行星、彗星等天體組成。由內而外依序為：<strong>水、金、地、火、木、土、天、海</strong>。';
+        }
+      }
+
+      // ===== Tab 3: Planetary Age & Weight Calculator =====
+      function renderCalcGrid() {
+        const age = Math.max(1, Number(document.getElementById('ageInput').value) || 11);
+        const weight = Math.max(1, Number(document.getElementById('weightInput').value) || 35);
+        const grid = document.getElementById('calcGrid');
+        grid.innerHTML = '';
+
+        PLANETS_ONLY.forEach((p) => {
+          const pAge = age / p.periodYears;
+          const pWeight = weight * p.gravity;
+          const ageStr = pAge >= 10 ? pAge.toFixed(1) : pAge.toFixed(2);
+          const card = document.createElement('div');
+          card.className = 'calc-card';
+          card.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="p-dot" style="width:14px; height:14px; background:${p.color};"></span>
+                <strong style="font-size:1.02rem; color:#0f172a;">${p.name}</strong>
+              </div>
+              <span class="pill ${p.group === 'terrestrial' ? 'pill-emerald' : 'pill-indigo'}">第 ${p.orbitRank} 顆</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; padding-top:4px;">
+              <span style="font-size:0.82rem; color:#64748b;">行星年齡</span>
+              <span class="calc-num">${ageStr} 歲</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <span style="font-size:0.82rem; color:#64748b;">感覺體重</span>
+              <span class="calc-weight">${pWeight.toFixed(1)} 公斤</span>
+            </div>
+            <div style="font-size:0.76rem; color:#64748b; border-top:1px solid #f1f5f9; padding-top:6px;">
+              公轉一圈：${p.periodText}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById('ageInput').addEventListener('input', renderCalcGrid);
+      document.getElementById('weightInput').addEventListener('input', renderCalcGrid);
+
+      // ===== Tab 4: Ordering Game + Quiz =====
+      let orderProgress = [];
+      let shuffledPlanets = [];
+
+      function initOrderGame() {
+        orderProgress = [];
+        shuffledPlanets = [...PLANETS_ONLY].sort(() => Math.random() - 0.5);
+        document.getElementById('orderPrompt').innerHTML =
+          '請從下方打亂的行星卡片中，依序點選距離太陽 <strong>第 1 近 → 第 8 遠</strong> 的行星！（口訣提示：水金地火、木土天海）';
+        renderOrderGame();
+      }
+
+      function renderOrderGame() {
+        const slotsWrap = document.getElementById('orderSlots');
+        const poolWrap = document.getElementById('orderPool');
+        slotsWrap.innerHTML = '';
+        poolWrap.innerHTML = '';
+
+        for (let i = 0; i < 8; i++) {
+          const filledBody = orderProgress[i];
+          const slot = document.createElement('div');
+          slot.className = 'slot-box' + (filledBody ? ' filled' : (i === orderProgress.length ? ' current' : ''));
+          if (filledBody) {
+            slot.innerHTML = `
+              <span class="slot-num">第 ${i + 1} 顆</span>
+              <span class="p-dot" style="width:16px; height:16px; background:${filledBody.color};"></span>
+              <strong style="font-size:0.88rem; color:#065f46;">${filledBody.name}</strong>
+            `;
+          } else {
+            slot.innerHTML = `<span class="slot-num">第 ${i + 1} 顆</span><span style="font-size:0.78rem; color:#94a3b8;">${i === orderProgress.length ? '請選擇' : '?'}</span>`;
+          }
+          slotsWrap.appendChild(slot);
+        }
+
+        const usedIds = new Set(orderProgress.map((b) => b.id));
+        shuffledPlanets.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pool-btn';
+          btn.disabled = usedIds.has(p.id);
+          btn.innerHTML = `<span class="p-dot" style="background:${p.color};"></span>${p.name}`;
+          btn.addEventListener('click', () => {
+            const expectedRank = orderProgress.length + 1;
+            if (p.orbitRank === expectedRank) {
+              orderProgress.push(p);
+              if (orderProgress.length === 8) {
+                document.getElementById('orderPrompt').innerHTML =
+                  '🎉 <strong>太棒了！八大行星由近到遠全部排對了：水星 → 金星 → 地球 → 火星 → 木星 → 土星 → 天王星 → 海王星！</strong>';
+              } else {
+                document.getElementById('orderPrompt').innerHTML =
+                  `✅ 答對了！第 ${expectedRank} 顆是 <strong>${p.name}</strong>，接下來請找出距離太陽 <strong>第 ${expectedRank + 1} 顆</strong> 行星：`;
+              }
+              renderOrderGame();
+            } else {
+              btn.classList.add('shake');
+              document.getElementById('orderPrompt').innerHTML =
+                `❌ <strong>${p.name}</strong> 不是第 ${expectedRank} 顆喔！再想想口訣「<strong>水金地火、木土天海</strong>」～`;
+              setTimeout(() => btn.classList.remove('shake'), 500);
+            }
+          });
+          poolWrap.appendChild(btn);
+        });
+      }
+
+      let quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+
+      function renderQuiz() {
+        const wrap = document.getElementById('quizContainer');
+        document.getElementById('quizTotal').textContent = QUIZ_DATA.length;
+        let score = 0;
+        wrap.innerHTML = '';
+
+        QUIZ_DATA.forEach((item, qi) => {
+          const chosen = quizAnswers[qi];
+          if (chosen === item.answer) score++;
+
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          const qEl = document.createElement('div');
+          qEl.className = 'quiz-q';
+          qEl.textContent = item.q;
+          div.appendChild(qEl);
+
+          const opts = document.createElement('div');
+          opts.className = 'quiz-opts';
+          item.options.forEach((txt, oi) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quiz-opt';
+            if (chosen !== null) {
+              btn.disabled = true;
+              if (oi === item.answer) btn.classList.add('correct');
+              else if (oi === chosen) btn.classList.add('wrong');
+              else btn.classList.add('muted');
+            }
+            btn.textContent = `${['A', 'B', 'C', 'D'][oi]}. ${txt}`;
+            btn.addEventListener('click', () => {
+              if (quizAnswers[qi] !== null) return;
+              quizAnswers[qi] = oi;
+              renderQuiz();
+            });
+            opts.appendChild(btn);
+          });
+          div.appendChild(opts);
+
+          if (chosen !== null) {
+            const fb = document.createElement('div');
+            const ok = chosen === item.answer;
+            fb.className = `quiz-fb ${ok ? 'ok' : 'no'}`;
+            fb.textContent = `${ok ? '✅ 答對了！' : '❌ 再想想看：'}${item.explain}`;
+            div.appendChild(fb);
+          }
+          wrap.appendChild(div);
+        });
+
+        document.getElementById('quizScore').textContent = score;
+      }
+
+      // ===== Event Listeners =====
+      solarCanvas.addEventListener('pointerdown', (e) => {
+        const rect = solarCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        let hit = null, bestD = 999;
+        state.hitTargets.forEach((t) => {
+          const d = Math.hypot(x - t.x, y - t.y);
+          if (d <= t.r && d < bestD) { bestD = d; hit = t.id; }
+        });
+        if (hit) {
+          state.selectedId = hit;
+          renderPlanetQuickBar();
+          renderPlanetDetail();
+        }
+      });
+
+      document.getElementById('playPauseBtn').addEventListener('click', () => {
+        state.playing = !state.playing;
+        const btn = document.getElementById('playPauseBtn');
+        btn.textContent = state.playing ? '⏸ 暫停公轉' : '▶ 開始公轉';
+        btn.className = state.playing ? 'btn btn-amber' : 'btn btn-primary';
+      });
+
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.speed = Number(btn.dataset.speed);
+          document.querySelectorAll('.speed-btn').forEach((b) => {
+            b.classList.toggle('btn-primary', b === btn);
+          });
+        });
+      });
+
+      document.getElementById('zoomInnerBtn').addEventListener('click', () => {
+        state.zoomInner = !state.zoomInner;
+        const btn = document.getElementById('zoomInnerBtn');
+        btn.textContent = state.zoomInner ? '🔭 回到全景（含海王星）' : '🔍 聚焦內行星（水金地火）';
+        btn.classList.toggle('btn-primary', state.zoomInner);
+      });
+
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.groupFilter = btn.dataset.group;
+          document.querySelectorAll('.filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+          updateGroupSummary();
+        });
+      });
+
+      document.getElementById('chkLabels').addEventListener('change', (e) => { state.showLabels = e.target.checked; });
+      document.getElementById('chkBelt').addEventListener('change', (e) => { state.showBelt = e.target.checked; });
+
+      document.getElementById('scalePlanetsOnlyBtn').addEventListener('click', () => {
+        state.scaleWithSun = false;
+        document.getElementById('scalePlanetsOnlyBtn').className = 'btn btn-primary';
+        document.getElementById('scaleWithSunBtn').className = 'btn';
+        document.getElementById('scaleCaption').innerHTML =
+          '💡 觀察重點：<strong>木星</strong>是太陽系體積最大的行星，直徑約為地球的 <strong>11.2 倍</strong>（內部體積可以塞下超過 <strong>1,300 顆地球</strong>！）；最小的則是<strong>水星</strong>，直徑只有地球的 0.38 倍。';
+        drawScaleComparison();
+      });
+
+      document.getElementById('scaleWithSunBtn').addEventListener('click', () => {
+        state.scaleWithSun = true;
+        document.getElementById('scalePlanetsOnlyBtn').className = 'btn';
+        document.getElementById('scaleWithSunBtn').className = 'btn btn-amber';
+        document.getElementById('scaleCaption').innerHTML =
+          '🤯 震撼比較：當把<strong>太陽（直徑 109 倍地球）</strong>放進同一個比例尺時，地球小得像一顆微小的米粒！太陽的體積可以裝進約 <strong>130 萬顆地球</strong>！';
+        drawScaleComparison();
+      });
+
+      document.getElementById('resetOrderBtn').addEventListener('click', initOrderGame);
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+        renderQuiz();
+      });
+
+      // ===== Tabs =====
+      const tabs = {
+        orbit: { btn: document.getElementById('tabOrbitBtn'), view: document.getElementById('orbitView') },
+        scale: { btn: document.getElementById('tabScaleBtn'), view: document.getElementById('scaleView') },
+        calc: { btn: document.getElementById('tabCalcBtn'), view: document.getElementById('calcView') },
+        quiz: { btn: document.getElementById('tabQuizBtn'), view: document.getElementById('quizView') }
+      };
+
+      function switchTab(key) {
+        Object.entries(tabs).forEach(([k, item]) => {
+          const active = k === key;
+          item.view.classList.toggle('hidden', !active);
+          item.btn.classList.toggle('active', active);
+        });
+        if (key === 'scale') drawScaleComparison();
+      }
+
+      tabs.orbit.btn.addEventListener('click', () => switchTab('orbit'));
+      tabs.scale.btn.addEventListener('click', () => switchTab('scale'));
+      tabs.calc.btn.addEventListener('click', () => switchTab('calc'));
+      tabs.quiz.btn.addEventListener('click', () => switchTab('quiz'));
+      document.getElementById('backOrbitBtn').addEventListener('click', () => switchTab('orbit'));
+
+      window.addEventListener('resize', () => {
+        if (!tabs.scale.view.classList.contains('hidden')) drawScaleComparison();
+      });
+
+      // ===== Animation Loop =====
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (state.playing) {
+          PLANETS_ONLY.forEach((p) => {
+            // Counter-clockwise orbit when viewed from above North Pole
+            state.angles[p.id] -= dt * p.angularSpeed * 0.42 * state.speed;
+          });
+        }
+
+        if (!tabs.orbit.view.classList.contains('hidden')) {
+          drawSolarSystem(ts);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      // ===== Init =====
+      renderPlanetQuickBar();
+      renderPlanetDetail();
+      updateGroupSummary();
+      renderCalcGrid();
+      initOrderGame();
+      renderQuiz();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
