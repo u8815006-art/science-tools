@@ -10,7 +10,9 @@
 science-tools/
 ├── index.html          ← 教具總目錄首頁（支援年級篩選）
 ├── README.md           ← 本說明檔
-└── g5-seasons/         ← 五年級：春分、夏至、秋分、冬至互動模擬
+├── g5-seasons/         ← 五年級：春分、夏至、秋分、冬至互動模擬（活動 1）
+│   └── index.html
+└── g5-planisphere/     ← 五年級：互動模擬星座盤與尋找北極星（活動 3）
     └── index.html
 ```
 
