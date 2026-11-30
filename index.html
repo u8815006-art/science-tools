@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自然科學互動教具室</title>
+  <style>
+    :root {
+      --bg: #f0f6fc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 10px 26px rgba(37, 99, 235, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(120deg, #0369a1 0%, #1d4ed8 55%, #3730a3 100%);
+      color: #ffffff;
+      padding: 28px 20px 32px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.14);
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      font-size: 0.92rem;
+      color: #e0f2fe;
+      margin-top: 2px;
+    }
+
+    .header-tip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      color: #f0f9ff;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .filter-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .count-badge {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: #93c5fd;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-emoji {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-grade {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-unit {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: #475569;
+      margin-top: 6px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 12px;
+      transition: background 0.16s ease;
+    }
+
+    .card:hover .open-btn {
+      background: var(--primary-dark);
+    }
+
+    .date-text {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 2px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px 16px 26px;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🔬</div>
+        <div>
+          <h1>自然科學互動教具室</h1>
+          <p>國小自然科互動模擬、動畫示範與隨堂小挑戰</p>
+        </div>
+      </div>
+      <div class="header-tip">💡 教室投影小技巧：按鍵盤 <strong>F11</strong> 可切換全螢幕</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div class="filter-group" id="filterGroup" role="tablist" aria-label="依年級篩選">
+        <button type="button" class="filter-btn active" data-grade="all">全部教具</button>
+        <button type="button" class="filter-btn" data-grade="3">三年級</button>
+        <button type="button" class="filter-btn" data-grade="4">四年級</button>
+        <button type="button" class="filter-btn" data-grade="5">五年級</button>
+        <button type="button" class="filter-btn" data-grade="6">六年級</button>
+      </div>
+      <div class="count-badge" id="countBadge">共 1 個教具</div>
+    </div>
+
+    <div class="grid" id="toolsGrid"></div>
+  </main>
+
+  <footer>
+    自然科學互動教具室｜支援電腦教室投影、平板觸控與隨身碟本機開啟
+  </footer>
+
+  <script>
+    // ===== 教具清單（以後每新增一個教具，只要在這裡加一筆資料即可） =====
+    const TOOLS = [
+      {
+        title: '春分、夏至、秋分、冬至｜地球公轉與陽光直射互動模擬',
+        grade: '5',
+        gradeLabel: '五年級',
+        unit: '太陽與地球',
+        emoji: '🌍',
+        description: '可自由拖曳地球公轉軌道、切換二分二至與不同觀測緯度，觀察陽光直射點、晝夜長短、正午太陽仰角與地軸不傾斜對照實驗。',
+        tags: ['互動模擬', '3D 地球自轉', '知識庫', '隨堂挑戰'],
+        path: './g5-seasons/index.html',
+        updated: '2026-11-30'
+      }
+    ];
+
+    const grid = document.getElementById('toolsGrid');
+    const countBadge = document.getElementById('countBadge');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    let currentGrade = 'all';
+
+    function renderTools() {
+      const list = currentGrade === 'all'
+        ? TOOLS
+        : TOOLS.filter((item) => item.grade === currentGrade);
+
+      countBadge.textContent = `顯示 ${list.length} 個教具`;
+      grid.innerHTML = '';
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🧪</div>
+            <div><strong>這個年級目前還沒有上架教具</strong></div>
+            <div style="margin-top: 6px; font-size: 0.88rem;">之後新增互動模擬頁面時，會自動出現在這裡！</div>
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach((tool) => {
+        const card = document.createElement('a');
+        card.className = 'card';
+        card.href = tool.path;
+
+        const tagsHtml = tool.tags
+          .map((t) => `<span class="tag">${t}</span>`)
+          .join('');
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-emoji" aria-hidden="true">${tool.emoji}</div>
+              <div class="badges">
+                <span class="badge badge-grade">${tool.gradeLabel}</span>
+                <span class="badge badge-unit">${tool.unit}</span>
+              </div>
+            </div>
+            <h2 class="card-title">${tool.title}</h2>
+            <p class="card-desc">${tool.description}</p>
+            <div class="tags">${tagsHtml}</div>
+          </div>
+          <div class="card-footer">
+            <span class="date-text">更新：${tool.updated}</span>
+            <span class="open-btn">開啟教具 →</span>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentGrade = btn.dataset.grade;
+        filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        renderTools();
+      });
+    });
+
+    renderTools();
+  </script>
+</body>
+</html>
