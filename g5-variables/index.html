@@ -1,1 +1,2396 @@
-<!-- init -->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國小自然｜實驗變因大挑戰（課堂電子白板互動遊戲）</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+
+      /* 對應課本三色：黃＝操縱、藍綠＝控制、粉紅＝應變 */
+      --iv-bg: #fff9db;
+      --iv-header: #f59e0b;
+      --iv-border: #d97706;
+      --iv-text: #92400e;
+
+      --cv-bg: #e0f5f2;
+      --cv-header: #0d9488;
+      --cv-border: #0f766e;
+      --cv-text: #115e59;
+
+      --dv-bg: #fce7f3;
+      --dv-header: #ec4899;
+      --dv-border: #be185d;
+      --dv-text: #9d174d;
+
+      --shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= 頂部主控列（單行精簡 52px） ================= */
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%);
+      color: #fff;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      font-size: 22px;
+      background: rgba(255, 255, 255, 0.18);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.22);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.9);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s;
+      white-space: nowrap;
+    }
+
+    .mode-tab:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .mode-tab.active {
+      background: #fff;
+      color: #0f766e;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .tool-btn.active {
+      background: #fde047;
+      color: #1e293b;
+      border-color: #fde047;
+    }
+
+    /* ================= 課堂工具列（單行 46px，不換行） ================= */
+    .classroom-bar {
+      background: #ffffff;
+      border-bottom: 2px solid #e2e8f0;
+      padding: 5px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .classroom-bar.hidden {
+      display: none;
+    }
+
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+    }
+
+    .team-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 3px 7px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .team-card.leading {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .team-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .team-score {
+      font-size: 19px;
+      font-weight: 900;
+      color: #0369a1;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .score-btns {
+      display: flex;
+      gap: 3px;
+    }
+
+    .score-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .score-plus {
+      background: #22c55e;
+      color: #fff;
+    }
+
+    .score-minus {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .timer-display {
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      min-width: 58px;
+      text-align: center;
+      color: #0f172a;
+    }
+
+    .timer-display.urgent {
+      color: #dc2626;
+      animation: pulse 0.6s infinite;
+    }
+
+    .mini-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .mini-btn.primary {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    /* ================= 主遊戲畫布（100% 自適應剩餘高度） ================= */
+    main {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 8px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mode-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-panel.active {
+      display: flex;
+    }
+
+    /* 案例選擇列（精簡單行） */
+    .case-selector-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      flex-shrink: 0;
+      padding-bottom: 1px;
+    }
+
+    .case-selector-bar::-webkit-scrollbar,
+    .scoreboard::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .case-pill {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .case-pill:hover {
+      border-color: #0369a1;
+      color: #0369a1;
+    }
+
+    .case-pill.active {
+      background: #0369a1;
+      border-color: #0369a1;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(3, 105, 161, 0.25);
+    }
+
+    /* 題目橫幅（精簡緊湊） */
+    .scenario-banner {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      border-left: 7px solid #0369a1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .scenario-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .scenario-info h2 {
+      margin: 0 0 2px;
+      font-size: 20px;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .scenario-info p {
+      margin: 0;
+      font-size: 16.5px;
+      color: #334155;
+      line-height: 1.35;
+    }
+
+    .highlight-question {
+      background: #fef08a;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-weight: 900;
+      color: #854d0e;
+    }
+
+    .banner-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: none;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 800;
+      padding: 9px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.14s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .action-btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-wind {
+      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+      color: #fff;
+    }
+
+    .btn-check {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #fff;
+    }
+
+    .btn-reset {
+      background: #e2e8f0;
+      color: #334155;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+      color: #fff;
+    }
+
+    /* 輕量狀態提示條（不撐爆版面） */
+    .inline-toast {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      flex-shrink: 0;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .inline-toast.show {
+      display: flex;
+    }
+
+    .inline-toast.warn {
+      background: #fff7ed;
+      border: 2px solid #fb923c;
+      color: #9a3412;
+    }
+
+    .inline-toast.wind {
+      background: #f5f3ff;
+      border: 2px solid #8b5cf6;
+      color: #5b21b6;
+    }
+
+    .inline-toast.ok {
+      background: #f0fdf4;
+      border: 2px solid #22c55e;
+      color: #166534;
+    }
+
+    /* ================= 模式一：變因大風吹 ================= */
+    .card-pool-box {
+      background: #fff;
+      border: 2px dashed #94a3b8;
+      border-radius: var(--radius);
+      padding: 8px 14px;
+      flex-shrink: 0;
+    }
+
+    .pool-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .pool-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 40px;
+      align-items: center;
+    }
+
+    .var-card {
+      background: #ffffff;
+      border: 2px solid #475569;
+      color: #0f172a;
+      font-size: 16.5px;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: grab;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+      transition: all 0.14s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.25;
+    }
+
+    .var-card:hover {
+      transform: translateY(-2px);
+      border-color: #2563eb;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.16);
+    }
+
+    .var-card.selected {
+      background: #dbeafe;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+      transform: scale(1.03);
+    }
+
+    .var-card.correct {
+      background: #dcfce7 !important;
+      border-color: #16a34a !important;
+      color: #14532d !important;
+    }
+
+    .var-card.wrong {
+      background: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      color: #7f1d1d !important;
+      animation: shake 0.38s;
+    }
+
+    .columns-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.38fr 1fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .drop-zone {
+      border-radius: var(--radius);
+      border: 3px solid transparent;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.14s;
+    }
+
+    .drop-zone.drag-over,
+    .drop-zone.tap-ready {
+      transform: scale(1.01);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+    }
+
+    .zone-iv { background: var(--iv-bg); border-color: var(--iv-border); }
+    .zone-iv .zone-header { background: var(--iv-header); }
+
+    .zone-cv { background: var(--cv-bg); border-color: var(--cv-border); }
+    .zone-cv .zone-header { background: var(--cv-header); }
+
+    .zone-dv { background: var(--dv-bg); border-color: var(--dv-border); }
+    .zone-dv .zone-header { background: var(--dv-header); }
+
+    .zone-header {
+      color: #fff;
+      padding: 8px 12px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .zone-header h3 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: 0.5px;
+    }
+
+    .zone-header small {
+      display: block;
+      font-size: 12.5px;
+      opacity: 0.96;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .zone-body {
+      padding: 10px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 8px;
+    }
+
+    .zone-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: rgba(15, 23, 42, 0.42);
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.5;
+      pointer-events: none;
+    }
+
+    /* ================= 模式二：科學大法官（單頁零捲動） ================= */
+    .judge-stage {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .judge-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fff7ed;
+      border: 2.5px solid #fb923c;
+      border-radius: 14px;
+      padding: 10px 16px;
+      flex-shrink: 0;
+    }
+
+    .professor-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .professor-avatar {
+      font-size: 40px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .professor-text h3 {
+      margin: 0 0 2px;
+      font-size: 18px;
+      color: #9a3412;
+    }
+
+    .professor-text p {
+      margin: 0;
+      font-size: 16.5px;
+      line-height: 1.35;
+      color: #1e293b;
+      font-weight: 700;
+    }
+
+    .judge-header-row {
+      display: grid;
+      grid-template-columns: 200px 1fr 1fr;
+      gap: 10px;
+      padding: 0 12px;
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #475569;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .judge-header-row div:first-child {
+      text-align: left;
+    }
+
+    .judge-row-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .judge-condition-row {
+      display: grid;
+      grid-template-columns: 200px 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: all 0.14s;
+      min-height: 0;
+    }
+
+    .judge-condition-row:hover {
+      border-color: #6366f1;
+      background: #eef2ff;
+    }
+
+    .judge-condition-row.flagged {
+      border-color: #dc2626;
+      background: #fef2f2;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+    }
+
+    .judge-condition-row.result-hit {
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+
+    .judge-condition-row.result-missed {
+      border-color: #ea580c;
+      background: #ffedd5;
+    }
+
+    .judge-condition-row.result-false {
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .cond-label {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .cond-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .cond-tag {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .cond-val {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 6px 10px;
+      height: 100%;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .judge-note-pill {
+      grid-column: 1 / -1;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 3px 10px;
+      border-radius: 7px;
+    }
+
+    /* ================= 模式三：誰是秘密實驗（單頁零捲動） ================= */
+    .mystery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .clue-card {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: #fff;
+      border: 3px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .clue-card.clue-cv { border-color: var(--cv-border); }
+    .clue-card.clue-dv { border-color: var(--dv-border); }
+    .clue-card.clue-iv { border-color: var(--iv-border); }
+
+    .clue-top {
+      padding: 10px 14px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .clue-cv .clue-top { background: var(--cv-header); }
+    .clue-dv .clue-top { background: var(--dv-header); }
+    .clue-iv .clue-top { background: var(--iv-header); }
+
+    .clue-top h3 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .clue-pts {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 900;
+    }
+
+    .clue-body {
+      flex: 1;
+      min-height: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .clue-cover-btn {
+      background: #f1f5f9;
+      border: 3px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 24px 16px;
+      width: 100%;
+      height: 100%;
+      max-height: 180px;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .clue-cover-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+      transform: scale(1.015);
+    }
+
+    .clue-content {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.55;
+      color: #0f172a;
+      animation: fadeUp 0.24s ease;
+    }
+
+    .mystery-answer-box {
+      background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+      border: 3px solid #d97706;
+      border-radius: 14px;
+      padding: 12px 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .mystery-answer-box.show {
+      display: flex;
+    }
+
+    .mystery-answer-box h2 {
+      margin: 0 0 3px;
+      font-size: 23px;
+      color: #92400e;
+    }
+
+    .mystery-answer-box p {
+      margin: 0;
+      font-size: 16.5px;
+      color: #78350f;
+      font-weight: 700;
+    }
+
+    /* ================= 彈窗（課本小抄 & 過關解析） ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 820px;
+      width: 100%;
+      padding: 22px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      animation: fadeUp 0.2s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 24px;
+      color: #0f172a;
+    }
+
+    .close-btn {
+      border: none;
+      background: #e2e8f0;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .cheat-box {
+      border-radius: 14px;
+      padding: 14px;
+      border: 2.5px solid;
+    }
+
+    .cheat-box h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+
+    .cheat-box p {
+      margin: 4px 0;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .exp-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .exp-pill {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 16.5px;
+      line-height: 1.45;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* 手機或極窄螢幕退回可捲動，確保不會裁切 */
+    @media (max-width: 900px) {
+      html, body {
+        height: auto;
+        overflow: auto;
+      }
+      main, .mode-panel, .judge-stage {
+        overflow: visible;
+      }
+      .columns-grid, .mystery-grid, .cheat-grid, .exp-compare {
+        grid-template-columns: 1fr;
+      }
+      .drop-zone {
+        min-height: 160px;
+      }
+      .judge-top-bar, .scenario-banner, .mystery-answer-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .judge-condition-row, .judge-header-row {
+        grid-template-columns: 120px 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- 頂部導覽列 -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🧪</div>
+      <h1>實驗變因大挑戰</h1>
+    </div>
+
+    <nav class="mode-tabs" aria-label="遊戲模式切換">
+      <button class="mode-tab active" data-mode="sort">🌪️ 變因大風吹</button>
+      <button class="mode-tab" data-mode="judge">⚖️ 科學大法官</button>
+      <button class="mode-tab" data-mode="mystery">🕵️ 誰是秘密實驗</button>
+    </nav>
+
+    <div class="toolbar">
+      <a href="../index.html" class="tool-btn" style="text-decoration:none;">🏠 首頁</a>
+      <button class="tool-btn active" id="toggleClassroomBarBtn">🏆 計分／計時</button>
+      <button class="tool-btn" id="openCheatBtn">📖 口訣小抄</button>
+      <button class="tool-btn" id="soundToggleBtn">🔊 音效</button>
+      <button class="tool-btn" id="fullscreenBtn">🖥️ 全螢幕</button>
+    </div>
+  </header>
+
+  <!-- 課堂單行工具列：分組計分板 + 計時器 -->
+  <section class="classroom-bar" id="classroomBar">
+    <div class="scoreboard" id="scoreboard"></div>
+
+    <div class="timer-box">
+      <span class="timer-display" id="timerDisplay">00:45</span>
+      <button class="mini-btn" onclick="setTimer(30)">30s</button>
+      <button class="mini-btn" onclick="setTimer(45)">45s</button>
+      <button class="mini-btn" onclick="setTimer(60)">60s</button>
+      <button class="mini-btn primary" id="timerStartBtn" onclick="toggleTimer()">開始</button>
+      <button class="mini-btn" onclick="resetTimer()">歸零</button>
+      <button class="mini-btn" onclick="resetScores()" title="全部小組分數歸零">清分</button>
+    </div>
+  </section>
+
+  <main>
+    <!-- ==================== 模式一：變因大風吹 ==================== -->
+    <section class="mode-panel active" id="panel-sort">
+      <div class="case-selector-bar" id="sortCaseBar"></div>
+
+      <div class="scenario-banner">
+        <div class="scenario-info">
+          <h2 id="sortTitle"></h2>
+          <p id="sortQuestion"></p>
+        </div>
+        <div class="banner-actions">
+          <button class="action-btn btn-wind" id="windSwitchBtn" style="display:none;">🌪️ 變因大風吹</button>
+          <button class="action-btn btn-check" id="checkSortBtn">🔍 檢查答案</button>
+          <button class="action-btn btn-reset" id="resetSortBtn">🔄 重排</button>
+        </div>
+      </div>
+
+      <div class="inline-toast" id="sortToast"></div>
+
+      <div class="card-pool-box" id="cardPoolBox">
+        <div class="pool-header">
+          <span>📦 待分類條件卡（<strong>拖曳</strong> 或 <strong>先點卡片 → 再點下方色塊</strong> 放入，點已放卡片可移回）</span>
+          <span id="poolCountText"></span>
+        </div>
+        <div class="pool-cards" id="cardPool"></div>
+      </div>
+
+      <div class="columns-grid">
+        <div class="drop-zone zone-iv" data-zone="iv">
+          <div class="zone-header">
+            <h3>🟡 操縱變因（變更條件）</h3>
+            <small>故意改變的條件・一次只能 1 個</small>
+          </div>
+          <div class="zone-body" id="zone-iv"></div>
+        </div>
+
+        <div class="drop-zone zone-cv" data-zone="cv">
+          <div class="zone-header">
+            <h3>🟢 控制變因（不變的條件）</h3>
+            <small>為了公平都要保持一樣・不只 1 個</small>
+          </div>
+          <div class="zone-body" id="zone-cv"></div>
+        </div>
+
+        <div class="drop-zone zone-dv" data-zone="dv">
+          <div class="zone-header">
+            <h3>🔴 應變變因（實驗結果）</h3>
+            <small>最後要觀察或測量的結果</small>
+          </div>
+          <div class="zone-body" id="zone-dv"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模式二：科學大法官 ==================== -->
+    <section class="mode-panel" id="panel-judge">
+      <div class="case-selector-bar" id="judgeCaseBar"></div>
+
+      <div class="judge-stage">
+        <div class="judge-top-bar">
+          <div class="professor-wrap">
+            <div class="professor-avatar">🤪</div>
+            <div class="professor-text">
+              <h3 id="judgeCaseTitle"></h3>
+              <p id="judgeCasePitch"></p>
+            </div>
+          </div>
+          <div class="banner-actions">
+            <button class="action-btn btn-check" id="judgeVerdictBtn">🔨 敲法槌判決</button>
+            <button class="action-btn btn-reset" id="judgeResetBtn">🔄 重選</button>
+            <button class="action-btn btn-primary" id="judgeNextBtn">下一案 ➡️</button>
+          </div>
+        </div>
+
+        <div class="inline-toast" id="judgeToast"></div>
+
+        <div class="judge-header-row">
+          <div>👆 點選「不公平漏洞」（可複選）</div>
+          <div style="color:#1d4ed8;">🔵 實驗組（甲組）</div>
+          <div style="color:#0f766e;">🟢 對照組（乙組）</div>
+        </div>
+
+        <div class="judge-row-grid" id="judgeRows"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 模式三：誰是秘密實驗 ==================== -->
+    <section class="mode-panel" id="panel-mystery">
+      <div class="case-selector-bar" id="mysteryCaseBar"></div>
+
+      <div class="scenario-banner" style="border-left-color:#7c3aed;">
+        <div class="scenario-info">
+          <h2>🕵️ 誰是秘密實驗？——從變因反推實驗主題！</h2>
+          <p>依序點開線索讓全班搶答！<strong>越少線索猜中，得分越高！</strong></p>
+        </div>
+        <div class="banner-actions">
+          <button class="action-btn btn-check" id="revealMysteryBtn">🎉 揭曉秘密實驗</button>
+          <button class="action-btn btn-primary" id="nextMysteryBtn">下一題 ➡️</button>
+        </div>
+      </div>
+
+      <div class="mystery-grid" id="mysteryGrid"></div>
+
+      <div class="mystery-answer-box" id="mysteryAnswerBox">
+        <div>
+          <h2 id="mysteryAnswerTitle"></h2>
+          <p id="mysteryAnswerDesc"></p>
+        </div>
+        <button class="action-btn btn-primary" onclick="document.getElementById('nextMysteryBtn').click()">挑戰下一題 ➡️</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 課本三變因小抄彈窗 -->
+  <div class="modal-backdrop" id="cheatModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📖 課本三變因秒記小抄</h2>
+        <button class="close-btn" id="closeCheatBtn">✕</button>
+      </div>
+      <div class="cheat-grid">
+        <div class="cheat-box" style="background:var(--iv-bg);border-color:var(--iv-border);">
+          <h3 style="color:var(--iv-text);">🟡 操縱變因</h3>
+          <p><strong>課本名稱：</strong>變更條件</p>
+          <p><strong>口訣：</strong>我<strong>故意改</strong>的</p>
+          <p><strong>鐵則：</strong>一次只能改 <strong>1 個</strong>！</p>
+        </div>
+        <div class="cheat-box" style="background:var(--cv-bg);border-color:var(--cv-border);">
+          <h3 style="color:var(--cv-text);">🟢 控制變因</h3>
+          <p><strong>課本名稱：</strong>不變的條件</p>
+          <p><strong>口訣：</strong>要<strong>公平一樣</strong>的</p>
+          <p><strong>鐵則：</strong>其他影響條件都要相同（不只 1 個）！</p>
+        </div>
+        <div class="cheat-box" style="background:var(--dv-bg);border-color:var(--dv-border);">
+          <h3 style="color:var(--dv-text);">🔴 應變變因</h3>
+          <p><strong>課本名稱：</strong>實驗結果</p>
+          <p><strong>口訣：</strong>最後<strong>看結果</strong>的</p>
+          <p><strong>鐵則：</strong>要能清楚觀察或用工具測量！</p>
+        </div>
+      </div>
+      <div style="background:#f8fafc;border-radius:12px;padding:12px 16px;font-size:16px;line-height:1.5;color:#334155;">
+        <strong>💡 實驗組 vs. 對照組：</strong>與我們「假設」相符合、有施加改變的那一組叫<strong>實驗組</strong>；用來當作比較標準的那一組叫<strong>對照組</strong>。
+      </div>
+    </div>
+  </div>
+
+  <!-- 過關／判決詳細解析彈窗（避免撐高主畫面） -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="resultModalTitle">🎉 太神啦！</h2>
+        <button class="close-btn" id="closeResultBtn">✕</button>
+      </div>
+      <div id="resultModalBody" style="font-size:18px;line-height:1.6;color:#334155;"></div>
+      <div class="modal-footer" id="resultModalFooter"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       Web Audio 離線音效引擎
+       ============================================================ */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.12, type = "sine", vol = 0.18, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    const sfx = {
+      click: () => playTone(560, 0.07, "triangle", 0.14),
+      place: () => playTone(720, 0.09, "sine", 0.15),
+      correct: () => {
+        playTone(523.25, 0.12, "triangle", 0.2, 0);
+        playTone(659.25, 0.12, "triangle", 0.2, 0.1);
+        playTone(783.99, 0.18, "triangle", 0.22, 0.2);
+        playTone(1046.5, 0.28, "triangle", 0.22, 0.32);
+      },
+      wrong: () => {
+        playTone(260, 0.15, "sawtooth", 0.12, 0);
+        playTone(195, 0.24, "sawtooth", 0.12, 0.14);
+      },
+      gavel: () => {
+        playTone(150, 0.12, "square", 0.22, 0);
+        playTone(110, 0.18, "square", 0.2, 0.16);
+      },
+      wind: () => {
+        playTone(440, 0.08, "sine", 0.14, 0);
+        playTone(587, 0.08, "sine", 0.14, 0.07);
+        playTone(784, 0.12, "sine", 0.15, 0.14);
+        playTone(659, 0.14, "sine", 0.14, 0.22);
+      },
+      tick: () => playTone(880, 0.05, "square", 0.1),
+      bell: () => {
+        playTone(880, 0.25, "sine", 0.25, 0);
+        playTone(660, 0.35, "sine", 0.25, 0.22);
+      }
+    };
+
+    /* ============================================================
+       慶祝彩帶效果
+       ============================================================ */
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#f59e0b", "#0d9488", "#ec4899", "#2563eb", "#22c55e", "#eab308"];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        r: 6 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 100) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    /* ============================================================
+       題庫 1：變因大風吹
+       ============================================================ */
+    const SORT_CASES = [
+      {
+        id: "pig",
+        badge: "🐷 聽音樂的豬",
+        variants: [
+          {
+            title: "🐷 聽音樂的豬長得比較好嗎？（第一回合）",
+            questionHtml: "研究問題：想測試<span class='highlight-question'>「有沒有聽音樂」</span>會不會讓豬長得比較重？",
+            cards: [
+              { id: "music", text: "🎵 有沒有每天播放音樂", ans: "iv" },
+              { id: "feed", text: "🥣 飼料種類與餵食份量", ans: "cv" },
+              { id: "breed", text: "🐖 豬的品種與初始體重", ans: "cv" },
+              { id: "room", text: "🏠 豬舍空間與溫度", ans: "cv" },
+              { id: "days", text: "📅 飼養的天數長短", ans: "cv" },
+              { id: "weight", text: "⚖️ 三個月後豬增加的體重", ans: "dv" }
+            ],
+            expGroup: "實驗組：每天定時播放音樂的豬",
+            ctrlGroup: "對照組：不播放音樂的豬",
+            tip: "💡 老師提問金句：如果聽音樂那組剛好換成高級飼料，最後變胖了，我們怎麼知道是『音樂』還是『飼料』的功勞？另外要把抽象的『長得比較好』改成可測量的『增加體重』喔！"
+          },
+          {
+            title: "🌪️ 大風吹！聽音樂的豬（換測飼料！）",
+            questionHtml: "假設改變！現在改測<span class='highlight-question'>「不同種類的飼料」</span>對豬生長體重的影響，卡片要怎麼搬？",
+            cards: [
+              { id: "music", text: "🎵 有沒有每天播放音樂", ans: "cv" },
+              { id: "feed", text: "🥣 飼料種類（玉米 vs. 綜合飼料）", ans: "iv" },
+              { id: "breed", text: "🐖 豬的品種與初始體重", ans: "cv" },
+              { id: "room", text: "🏠 豬舍空間與溫度", ans: "cv" },
+              { id: "days", text: "📅 飼養的天數長短", ans: "cv" },
+              { id: "weight", text: "⚖️ 三個月後豬增加的體重", ans: "dv" }
+            ],
+            expGroup: "實驗組：餵食新配方綜合飼料的豬",
+            ctrlGroup: "對照組：餵食一般玉米飼料的豬",
+            tip: "🌪️ 發現了嗎？「音樂」原本是操縱變因，換成研究「飼料」後，音樂就變成大家都要一樣的【控制變因】了！變因不是死背的，要看研究問題決定！"
+          }
+        ]
+      },
+      {
+        id: "candle",
+        badge: "🕯️ 空氣與燃燒",
+        variants: [
+          {
+            title: "🕯️ 課本經典：空氣流通對蠟燭燃燒的影響",
+            questionHtml: "研究問題：觀察<span class='highlight-question'>「空氣是否流通」</span>對蠟燭燃燒情形的影響。",
+            cards: [
+              { id: "air", text: "💨 空氣是否流通（罩廣口瓶 vs. 不罩）", ans: "iv" },
+              { id: "size", text: "🕯️ 蠟燭的粗細與長度", ans: "cv" },
+              { id: "time", text: "⏱️ 同時點燃蠟燭", ans: "cv" },
+              { id: "place", text: "🏫 相同的室內環境與風速", ans: "cv" },
+              { id: "burn", text: "🔥 蠟燭燃燒情形（熄滅或持續燃燒）", ans: "dv" }
+            ],
+            expGroup: "實驗組：空氣不流通（蓋上玻璃瓶）→ 逐漸熄滅",
+            ctrlGroup: "對照組：空氣流通（不蓋瓶子）→ 持續燃燒",
+            tip: "📖 呼應課本流程：假設是『空氣不流通時物質無法持續燃燒』，所以與假設相符的『空氣不流通』為實驗組，另一組為對照組！"
+          }
+        ]
+      },
+      {
+        id: "plane",
+        badge: "✈️ 紙飛機大賽",
+        variants: [
+          {
+            title: "✈️ 紙飛機大賽：摺法會影響飛行距離嗎？",
+            questionHtml: "研究問題：想知道<span class='highlight-question'>「不同的摺法」</span>會不會讓紙飛機飛得更遠？",
+            cards: [
+              { id: "fold", text: "📐 紙飛機的摺法（尖頭 vs. 平頭）", ans: "iv" },
+              { id: "paper", text: "📄 紙張的材質與厚薄", ans: "cv" },
+              { id: "size", text: "📏 紙張的大小（都用 A4 紙）", ans: "cv" },
+              { id: "force", text: "💪 射出的力道與角度", ans: "cv" },
+              { id: "wind", text: "🍃 相同的無風室內場地", ans: "cv" },
+              { id: "dist", text: "🏁 紙飛機飛行的距離（公尺）", ans: "dv" }
+            ],
+            expGroup: "實驗組：新設計的尖頭摺法紙飛機",
+            ctrlGroup: "對照組：原本的平頭摺法紙飛機",
+            tip: "✈️ 馬上按下「🌪️ 變因大風吹」，把題目換成研究「紙張材質」試試看！"
+          },
+          {
+            title: "🌪️ 大風吹！紙飛機（換測紙張材質！）",
+            questionHtml: "假設改變！現在改研究<span class='highlight-question'>「紙張的材質與厚薄」</span>對紙飛機飛行距離的影響！",
+            cards: [
+              { id: "fold", text: "📐 紙飛機的摺法", ans: "cv" },
+              { id: "paper", text: "📄 紙張的材質（影印紙 vs. 西卡紙）", ans: "iv" },
+              { id: "size", text: "📏 紙張的大小（都用 A4 紙）", ans: "cv" },
+              { id: "force", text: "💪 射出的力道與角度", ans: "cv" },
+              { id: "wind", text: "🍃 相同的無風室內場地", ans: "cv" },
+              { id: "dist", text: "🏁 紙飛機飛行的距離（公尺）", ans: "dv" }
+            ],
+            expGroup: "實驗組：用厚西卡紙摺的飛機",
+            ctrlGroup: "對照組：用一般影印紙摺的飛機",
+            tip: "🌟 太棒了！摺法從操縱變因退回【控制變因】，紙張材質變成了【操縱變因】！"
+          }
+        ]
+      },
+      {
+        id: "apple",
+        badge: "🍎 蘋果防變黑",
+        variants: [
+          {
+            title: "🍎 生活迷思：蘋果泡鹽水真的比較不會變黑嗎？",
+            questionHtml: "研究問題：測試<span class='highlight-question'>「有沒有浸泡鹽水」</span>會不會減緩蘋果切面變黑？",
+            cards: [
+              { id: "salt", text: "🧂 浸泡的液體（鹽水 vs. 清水）", ans: "iv" },
+              { id: "variety", text: "🍎 同一顆蘋果切出的相同大小果塊", ans: "cv" },
+              { id: "soak", text: "⏱️ 浸泡的時間相同（各 1 分鐘）", ans: "cv" },
+              { id: "airtime", text: "🌤️ 撈起後放在空氣中的時間與溫度", ans: "cv" },
+              { id: "color", text: "🟤 30 分鐘後蘋果切面變褐色的程度", ans: "dv" }
+            ],
+            expGroup: "實驗組：浸泡過鹽水的蘋果塊",
+            ctrlGroup: "對照組：浸泡過清水的蘋果塊",
+            tip: "🍎 提醒學生：為什麼要用『同一顆蘋果』？因為不同顆蘋果甜度與熟度不同，切同顆最公平！"
+          }
+        ]
+      },
+      {
+        id: "bean",
+        badge: "🌱 綠豆發芽",
+        variants: [
+          {
+            title: "🌱 植物探究：綠豆發芽需不需要水分？",
+            questionHtml: "研究問題：探討<span class='highlight-question'>「有沒有澆水」</span>對綠豆發芽情形的影響。",
+            cards: [
+              { id: "water", text: "💧 有沒有澆水（濕棉花 vs. 乾棉花）", ans: "iv" },
+              { id: "seeds", text: "🫘 相同的綠豆品種與顆數（各 10 顆）", ans: "cv" },
+              { id: "light", text: "☀️ 放在光照與溫度相同的地方", ans: "cv" },
+              { id: "cup", text: "🥤 相同的容器與棉花大小", ans: "cv" },
+              { id: "sprout", text: "🌱 三天後綠豆的發芽數量與長度", ans: "dv" }
+            ],
+            expGroup: "實驗組：不澆水（乾棉花）的綠豆",
+            ctrlGroup: "對照組：每天適量澆水（濕棉花）的綠豆",
+            tip: "🌱 一次放 10 顆綠豆（而不是只放 1 顆），能避免剛好挑到壞掉的種子而誤判結果喔！"
+          }
+        ]
+      },
+      {
+        id: "cup",
+        badge: "🥤 保溫杯PK",
+        variants: [
+          {
+            title: "🥤 哪種材質的杯子保溫效果最好？",
+            questionHtml: "研究問題：比較<span class='highlight-question'>「杯子的材質」</span>（不鏽鋼、陶瓷、紙杯）對熱水降溫速度的影響。",
+            cards: [
+              { id: "mat", text: "🏺 杯子的材質（不鏽鋼／陶瓷／紙杯）", ans: "iv" },
+              { id: "vol", text: "💧 倒入相同水量的熱水（各 200 mL）", ans: "cv" },
+              { id: "initT", text: "🌡️ 一開始相同的熱水溫度（80°C）", ans: "cv" },
+              { id: "time", text: "⏱️ 靜置相同的時間（15 分鐘）", ans: "cv" },
+              { id: "env", text: "🏠 放在同一張桌子上（室溫相同）", ans: "cv" },
+              { id: "finalT", text: "📉 15 分鐘後測得的最終水溫", ans: "dv" }
+            ],
+            expGroup: "對比組別：分別裝入熱水的不鏽鋼杯、陶瓷杯與紙杯",
+            ctrlGroup: "操作重點：初始水溫與水量一定要先量到完全一樣！",
+            tip: "🌡️ 操縱變因雖然只能選『1 種項目（杯子材質）』，但這個項目裡可以同時比較 3 種不同材質喔！"
+          }
+        ]
+      },
+      {
+        id: "magnet",
+        badge: "🧲 電磁鐵吸力",
+        variants: [
+          {
+            title: "🧲 電磁鐵的秘密：線圈匝數越多磁力越強嗎？",
+            questionHtml: "研究問題：探討<span class='highlight-question'>「線圈纏繞的圈數」</span>對電磁鐵吸起迴紋針數量的影響。",
+            cards: [
+              { id: "coils", text: "🌀 線圈纏繞圈數（30 圈 vs. 60 圈）", ans: "iv" },
+              { id: "batt", text: "🔋 串聯的電池顆數與新舊程度", ans: "cv" },
+              { id: "core", text: "🔩 內部放置相同的鐵棒材質與粗細", ans: "cv" },
+              { id: "clips", text: "📎 相同大小與重量的迴紋針", ans: "cv" },
+              { id: "count", text: "🧲 電磁鐵吸起迴紋針的數量", ans: "dv" }
+            ],
+            expGroup: "實驗組：線圈繞 60 圈的電磁鐵",
+            ctrlGroup: "對照組：線圈繞 30 圈的電磁鐵",
+            tip: "🧲 記得點擊「🌪️ 變因大風吹」，馬上切換成研究「串聯電池顆數」的實驗！"
+          },
+          {
+            title: "🌪️ 大風吹！電磁鐵（換測電池顆數！）",
+            questionHtml: "假設改變！現在改研究<span class='highlight-question'>「串聯電池的顆數」</span>對電磁鐵吸力的影響！",
+            cards: [
+              { id: "coils", text: "🌀 線圈纏繞圈數（都繞 50 圈）", ans: "cv" },
+              { id: "batt", text: "🔋 串聯的電池顆數（1 顆 vs. 2 顆）", ans: "iv" },
+              { id: "core", text: "🔩 內部放置相同的鐵棒材質與粗細", ans: "cv" },
+              { id: "clips", text: "📎 相同大小與重量的迴紋針", ans: "cv" },
+              { id: "count", text: "🧲 電磁鐵吸起迴紋針的數量", ans: "dv" }
+            ],
+            expGroup: "實驗組：串聯 2 顆電池的電磁鐵",
+            ctrlGroup: "對照組：使用 1 顆電池的電磁鐵",
+            tip: "⚡ 漂亮！研究問題換成電池顆數後，『線圈圈數』就必須固定一樣成為控制變因囉！"
+          }
+        ]
+      }
+    ];
+
+    /* ============================================================
+       題庫 2：科學大法官
+       ============================================================ */
+    const JUDGE_CASES = [
+      {
+        id: "j-pig",
+        badge: "案 1：聽音樂的豬",
+        title: "案件一：阿呆博士的「音樂豬場」",
+        pitch: "「我想證明『聽音樂』可以讓豬變胖！所以我設計了這兩組，很公平吧？」",
+        rows: [
+          { label: "🎵 播放音樂", a: "每天聽古典音樂 3 小時", b: "完全不聽音樂", isFlaw: false, note: "這是本實驗要測的【操縱變因】，本來就要不同！" },
+          { label: "🐖 豬的年齡體型", a: "5 隻剛出生的小豬", b: "5 隻成年的大母豬", isFlaw: true, note: "小豬和大母豬的成長速度原本就不同，超不公平！" },
+          { label: "🥣 每日飼料", a: "特級營養飼料", b: "一般玉米飼料", isFlaw: true, note: "連飼料都偷換！變胖到底是音樂還是高級飼料的功勞？" },
+          { label: "🏠 豬舍溫度", a: "25°C 通風豬舍", b: "25°C 通風豬舍", isFlaw: false, note: "保持相同，這項控制變因做得很好。" }
+        ],
+        fixTip: "🔨 正確修正：兩組都要選「相同品種、年齡與初始體重」的小豬，且吃「完全相同的飼料與份量」，唯一不同的只能是「有沒有聽音樂」！"
+      },
+      {
+        id: "j-battery",
+        badge: "案 2：最強電池",
+        title: "案件二：哪一牌電池電力最持久？",
+        pitch: "「測哪牌電池撐最久！結果 A 牌撐半年、B 牌兩小時就沒電，A 牌完勝！」",
+        rows: [
+          { label: "🔋 電池品牌", a: "全新 A 牌三號電池", b: "全新 B 牌三號電池", isFlaw: false, note: "這是想比較的【操縱變因】。" },
+          { label: "🎮 裝入的電器", a: "冷氣遙控器", b: "高速四驅車（一直開著）", isFlaw: true, note: "四驅車耗電量比遙控器大幾百倍！不同電器不能比！" },
+          { label: "🔢 電池顆數", a: "裝 2 顆", b: "裝 2 顆", isFlaw: false, note: "顆數相同，沒問題。" },
+          { label: "📅 電池新舊", a: "都是剛出廠的新電池", b: "都是剛出廠的新電池", isFlaw: false, note: "新舊一致，這點很公平。" }
+        ],
+        fixTip: "🔨 正確修正：A 牌與 B 牌電池必須裝在「同款、同型號的電器」（例如兩台一模一樣的小手電筒）並同時打開計時！"
+      },
+      {
+        id: "j-sugar",
+        badge: "案 3：水溫與溶解",
+        title: "案件三：熱水能讓糖溶解得更快嗎？",
+        pitch: "「我要測『水溫』會不會讓糖融化變快！你看乙組一下就溶解光了！」",
+        rows: [
+          { label: "🌡️ 水的溫度", a: "10°C 冰水", b: "70°C 熱水", isFlaw: false, note: "這是要測試的【操縱變因】。" },
+          { label: "💧 水量多寡", a: "100 mL", b: "200 mL", isFlaw: true, note: "水量不同！水越多本來就越容易溶解糖。" },
+          { label: "🍬 糖的種類", a: "一整塊大方糖", b: "細砂糖粉末", isFlaw: true, note: "顆粒大小不同，細砂糖接觸面積大，本來就融得快！" },
+          { label: "🥄 有無攪拌", a: "完全不攪拌", b: "拿湯匙拼命狂攪", isFlaw: true, note: "偷攪拌大作弊！這組一口氣改了四個變因，完全無效！" }
+        ],
+        fixTip: "🔨 正確修正：水量都要 100 mL、都要用等重的細砂糖、都不攪拌（或以相同速度攪拌），只改變「水溫」！"
+      },
+      {
+        id: "j-candle",
+        badge: "案 4：蠟燭燃燒",
+        title: "案件四：空氣流通與蠟燭燃燒",
+        pitch: "「我照課本做『空氣是否流通對燃燒的影響』，隨手抓兩根蠟燭來點……」",
+        rows: [
+          { label: "💨 空氣流通", a: "蓋上大廣口瓶（不流通）", b: "不蓋瓶子（流通）", isFlaw: false, note: "這是本實驗的【操縱變因】。" },
+          { label: "🕯️ 蠟燭大小", a: "只剩 2 公分的超短蠟燭", b: "15 公分的全新長蠟燭", isFlaw: true, note: "蠟燭粗細與長短要一致，不然無法確定是不是燒完熄滅！" },
+          { label: "⏱️ 點燃時間", a: "先點燃等 5 分鐘才蓋瓶", b: "後來才點燃", isFlaw: true, note: "應該要「同時點燃」，才方便同步比較燃燒情形！" },
+          { label: "📍 實驗桌面", a: "同一間無風教室桌上", b: "同一間無風教室桌上", isFlaw: false, note: "環境一致，控制得很好。" }
+        ],
+        fixTip: "🔨 正確修正：選用「粗細與長度完全相同」的兩根蠟燭，並且「同時點燃」，才能公平驗證空氣流通的影響！"
+      },
+      {
+        id: "j-rust",
+        badge: "案 5：鐵釘防鏽",
+        title: "案件五：泡在醋裡會讓鐵釘更快生鏽嗎？",
+        pitch: "「我想測『醋』是不是比『清水』更容易讓鐵釘生鏽！準備好這兩杯囉！」",
+        rows: [
+          { label: "🧪 浸泡液體", a: "倒入 50 mL 白醋", b: "倒入 50 mL 清水", isFlaw: false, note: "這是想比較的【操縱變因】。" },
+          { label: "🔩 鐵釘材質", a: "生鏽到一半的舊鐵釘", b: "全新亮晶晶的不鏽鋼釘", isFlaw: true, note: "不鏽鋼本來就不易生鏽，舊鐵釘早就生鏽了，超不公平！" },
+          { label: "📅 放置天數", a: "放置 3 天", b: "放置 3 天", isFlaw: false, note: "觀察天數相同，沒問題。" },
+          { label: "🌡️ 放置地點", a: "都放在實驗室桌面上", b: "都放在實驗室桌面上", isFlaw: false, note: "環境相同，沒問題。" }
+        ],
+        fixTip: "🔨 正確修正：兩組都要使用「全新、相同材質與大小、未生鏽的一般鐵釘」，實驗才具說服力！"
+      },
+      {
+        id: "j-study",
+        badge: "案 6：聽音樂寫作業",
+        title: "案件六：邊聽音樂寫數學會比較專心嗎？",
+        pitch: "「我想測試『聽音樂寫數學』正確率會不會變高！請兩位同學來考！」",
+        rows: [
+          { label: "🎧 寫題環境", a: "戴耳機聽流行音樂", b: "完全安靜不聽音樂", isFlaw: false, note: "這是要測試的【操縱變因】。" },
+          { label: "📝 考卷難度", a: "一年級個位數加法 20 題", b: "六年級分數四則運算 20 題", isFlaw: true, note: "題目難度天差地遠！一年級加法邊跳舞都會全對啊！" },
+          { label: "⏱️ 作答時間", a: "限時 15 分鐘", b: "限時 15 分鐘", isFlaw: false, note: "時間相同，控制得很好。" },
+          { label: "💡 教室燈光", a: "明亮的燈光下", b: "明亮的燈光下", isFlaw: false, note: "光線相同，沒問題。" }
+        ],
+        fixTip: "🔨 正確修正：考卷難度與題數必須完全一致（甚至可讓同一批同學在不同天，分別測安靜與聽音樂的同難度考卷）！"
+      }
+    ];
+
+    /* ============================================================
+       題庫 3：誰是秘密實驗
+       ============================================================ */
+    const MYSTERY_CASES = [
+      {
+        badge: "神秘題 1",
+        cv: "相同的杯子、相同的蘋果切塊（來自同一顆蘋果）、相同的浸泡時間與室溫",
+        dv: "30 分鐘後，觀察蘋果切面變黑（褐變）的程度",
+        iv: "分別浸泡在「清水」、「鹽水」、「檸檬水」裡",
+        answer: "🍎 不同液體對蘋果切面防變黑（抗氧化）的影響！",
+        desc: "檸檬水中的維生素 C 與鹽水都能有效減緩蘋果氧化變黑喔！"
+      },
+      {
+        badge: "神秘題 2",
+        cv: "相同的豬品種、剛開始一樣重、吃一樣的飼料、住一樣溫度的豬舍",
+        dv: "三個月後，測量每隻豬增加的體重（公斤）",
+        iv: "一組每天定時播放輕音樂，另一組完全不放音樂",
+        answer: "🐷 聽音樂的豬是否能長得比較好（重）！",
+        desc: "就是老師最經典的案例！大家從第一張控制變因卡就猜出來了嗎？"
+      },
+      {
+        badge: "神秘題 3",
+        cv: "相同大小與數量的冰塊、相同大小的杯子、放在同一張室溫桌面上",
+        dv: "測量每個杯子裡面的冰塊「完全融化」需要幾分鐘",
+        iv: "杯子的外層材質（不鏽鋼、保麗龍、玻璃）",
+        answer: "🧊 不同材質容器的保冷（隔熱）效果大比拚！",
+        desc: "導熱越慢的材質（例如保麗龍、真空不鏽鋼），越能阻止熱傳進去，冰塊融得越慢！"
+      },
+      {
+        badge: "神秘題 4",
+        cv: "相同紙張大小、相同的摺法、相同的發射角度與無風走廊",
+        dv: "用捲尺測量從起點到落地的水平飛行距離",
+        iv: "在機頭分別夾上 0 個、1 個、2 個迴紋針",
+        answer: "✈️ 機頭配重（迴紋針數量）對紙飛機飛行距離的影響！",
+        desc: "適當增加機頭配重可讓紙飛機重心更穩定，但太重就會一頭栽下去喔！"
+      },
+      {
+        badge: "神秘題 5",
+        cv: "裁成相同大小與張數的紙巾、杯子裡裝相同水量、相同的浸泡秒數",
+        dv: "量筒裡剩下的水量（換算成被紙巾吸走多少毫升的水）",
+        iv: "不同種類與品牌的紙巾（面紙、廚房紙巾、捲筒衛生紙）",
+        answer: "🧻 哪一種紙巾的吸水力最強？",
+        desc: "透過量筒測出『減少的水量』，就能把吸水力變成精準的科學數據！"
+      },
+      {
+        badge: "神秘題 6",
+        cv: "相同的塑膠花瓶、相同枝數的新鮮康乃馨、相同水量與室內光線",
+        dv: "每天記錄花瓣枯萎與凋謝的天數",
+        iv: "花瓶的水裡分別加入「一匙砂糖」與「什麼都不加的清水」",
+        answer: "💐 在水裡加糖，鮮花真的能開得比較久嗎？",
+        desc: "切花離開根部後需要養分，適量糖水能提供能量，但加太多反而容易滋生細菌！"
+      }
+    ];
+
+    /* ============================================================
+       狀態與通用彈窗控制
+       ============================================================ */
+    const state = {
+      teams: [
+        { name: "第1組", score: 0 },
+        { name: "第2組", score: 0 },
+        { name: "第3組", score: 0 },
+        { name: "第4組", score: 0 },
+        { name: "第5組", score: 0 },
+        { name: "第6組", score: 0 }
+      ],
+      sortCaseIdx: 0,
+      sortVariantIdx: 0,
+      selectedCardId: null,
+      placements: {},
+      checkedSort: false,
+
+      judgeCaseIdx: 0,
+      judgeFlags: new Set(),
+      judgeChecked: false,
+
+      mysteryIdx: 0,
+      mysteryOpened: { cv: false, dv: false, iv: false },
+      mysteryRevealed: false
+    };
+
+    const resultModal = document.getElementById("resultModal");
+    function openResultModal(title, bodyHtml, footerHtml) {
+      document.getElementById("resultModalTitle").textContent = title;
+      document.getElementById("resultModalBody").innerHTML = bodyHtml;
+      document.getElementById("resultModalFooter").innerHTML = footerHtml;
+      resultModal.classList.add("open");
+    }
+    function closeResultModal() {
+      resultModal.classList.remove("open");
+    }
+    document.getElementById("closeResultBtn").addEventListener("click", () => {
+      sfx.click();
+      closeResultModal();
+    });
+    resultModal.addEventListener("click", (e) => {
+      if (e.target === resultModal) closeResultModal();
+    });
+
+    function showToast(id, type, html) {
+      const el = document.getElementById(id);
+      el.className = `inline-toast ${type} show`;
+      el.innerHTML = html;
+    }
+    function hideToast(id) {
+      document.getElementById(id).className = "inline-toast";
+    }
+
+    /* ============================================================
+       分組計分板與倒數計時器
+       ============================================================ */
+    function renderScoreboard() {
+      const container = document.getElementById("scoreboard");
+      const maxScore = Math.max(...state.teams.map(t => t.score));
+      container.innerHTML = state.teams.map((t, i) => `
+        <div class="team-card ${t.score > 0 && t.score === maxScore ? "leading" : ""}">
+          <span class="team-name">${t.score > 0 && t.score === maxScore ? "👑" : ""}${t.name}</span>
+          <span class="team-score">${t.score}</span>
+          <div class="score-btns">
+            <button class="score-btn score-plus" onclick="changeScore(${i}, 1)">+</button>
+            <button class="score-btn score-minus" onclick="changeScore(${i}, -1)">-</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function changeScore(idx, delta) {
+      state.teams[idx].score = Math.max(0, state.teams[idx].score + delta);
+      if (delta > 0) sfx.place(); else sfx.click();
+      renderScoreboard();
+    }
+
+    function resetScores() {
+      state.teams.forEach(t => (t.score = 0));
+      sfx.click();
+      renderScoreboard();
+    }
+
+    let timerSeconds = 45;
+    let timerInitial = 45;
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const disp = document.getElementById("timerDisplay");
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      disp.textContent = `${m}:${s}`;
+      disp.classList.toggle("urgent", timerSeconds > 0 && timerSeconds <= 5);
+    }
+
+    function setTimer(sec) {
+      stopTimer();
+      timerInitial = sec;
+      timerSeconds = sec;
+      sfx.click();
+      updateTimerUI();
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      document.getElementById("timerStartBtn").textContent = "開始";
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        stopTimer();
+        sfx.click();
+        return;
+      }
+      if (timerSeconds <= 0) timerSeconds = timerInitial;
+      sfx.click();
+      document.getElementById("timerStartBtn").textContent = "暫停";
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        updateTimerUI();
+        if (timerSeconds > 0 && timerSeconds <= 5) sfx.tick();
+        if (timerSeconds <= 0) {
+          stopTimer();
+          sfx.bell();
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timerSeconds = timerInitial;
+      sfx.click();
+      updateTimerUI();
+    }
+
+    /* ============================================================
+       模式一：變因大風吹
+       ============================================================ */
+    function getCurrentSortVariant() {
+      const c = SORT_CASES[state.sortCaseIdx];
+      return c.variants[state.sortVariantIdx] || c.variants[0];
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let currentShuffledCards = [];
+
+    function initSortCase(caseIdx, variantIdx = 0, keepPlacements = false) {
+      state.sortCaseIdx = caseIdx;
+      state.sortVariantIdx = variantIdx;
+      state.selectedCardId = null;
+      state.checkedSort = false;
+      hideToast("sortToast");
+
+      const variant = getCurrentSortVariant();
+      if (!keepPlacements) {
+        currentShuffledCards = shuffleArray(variant.cards);
+        state.placements = {};
+        variant.cards.forEach(card => (state.placements[card.id] = "pool"));
+      } else {
+        currentShuffledCards = variant.cards;
+        variant.cards.forEach(card => {
+          if (!state.placements[card.id]) state.placements[card.id] = "pool";
+        });
+      }
+      renderSortUI();
+    }
+
+    function renderSortCaseBar() {
+      document.getElementById("sortCaseBar").innerHTML = SORT_CASES.map((c, i) => `
+        <button class="case-pill ${i === state.sortCaseIdx ? "active" : ""}" onclick="selectSortCase(${i})">
+          ${c.badge}${c.variants.length > 1 ? " 🌪️" : ""}
+        </button>
+      `).join("");
+    }
+
+    function selectSortCase(idx) {
+      sfx.click();
+      initSortCase(idx, 0, false);
+    }
+
+    function createCardElement(card) {
+      const el = document.createElement("div");
+      el.className = "var-card";
+      el.draggable = true;
+      el.dataset.id = card.id;
+
+      let statusHtml = "";
+      if (state.checkedSort) {
+        const placed = state.placements[card.id];
+        if (placed === card.ans) {
+          el.classList.add("correct");
+          statusHtml = `<span>✅</span>`;
+        } else if (placed !== "pool") {
+          el.classList.add("wrong");
+          statusHtml = `<span>❌</span>`;
+        }
+      }
+
+      if (state.selectedCardId === card.id) el.classList.add("selected");
+      el.innerHTML = `<span>${card.text}</span>${statusHtml}`;
+
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const currentZone = state.placements[card.id];
+        if (state.selectedCardId === card.id) {
+          if (currentZone !== "pool") moveCard(card.id, "pool");
+          else {
+            state.selectedCardId = null;
+            renderSortBoard();
+          }
+          return;
+        }
+        sfx.click();
+        state.selectedCardId = card.id;
+        renderSortBoard();
+      });
+
+      el.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/plain", card.id);
+        state.selectedCardId = card.id;
+      });
+
+      return el;
+    }
+
+    function moveCard(cardId, targetZone) {
+      state.placements[cardId] = targetZone;
+      state.selectedCardId = null;
+      state.checkedSort = false;
+      hideToast("sortToast");
+      sfx.place();
+      renderSortBoard();
+    }
+
+    function renderSortBoard() {
+      const poolEl = document.getElementById("cardPool");
+      const zones = {
+        iv: document.getElementById("zone-iv"),
+        cv: document.getElementById("zone-cv"),
+        dv: document.getElementById("zone-dv")
+      };
+
+      poolEl.innerHTML = "";
+      Object.values(zones).forEach(z => (z.innerHTML = ""));
+
+      let poolCount = 0;
+      const zoneCounts = { iv: 0, cv: 0, dv: 0 };
+
+      currentShuffledCards.forEach(card => {
+        const where = state.placements[card.id] || "pool";
+        const cardEl = createCardElement(card);
+        if (where === "pool") {
+          poolEl.appendChild(cardEl);
+          poolCount++;
+        } else {
+          zones[where].appendChild(cardEl);
+          zoneCounts[where]++;
+        }
+      });
+
+      document.getElementById("poolCountText").textContent =
+        poolCount > 0 ? `還有 ${poolCount} 張未分類` : "🎉 全部放好了！請按「檢查答案」";
+
+      if (poolCount === 0) {
+        poolEl.innerHTML = `<span style="color:#16a34a;font-weight:800;font-size:15.5px;">✨ 所有卡片已就位！可點選卡片微調，或按右上角「🔍 檢查答案」。</span>`;
+      }
+
+      const placeholders = {
+        iv: "👉 點這裡放入【操縱變因】<br>（記得只能 1 張！）",
+        cv: "👉 點這裡放入【控制變因】<br>（保持公平一樣的條件）",
+        dv: "👉 點這裡放入【應變變因】<br>（最後觀察測量的結果）"
+      };
+
+      Object.keys(zones).forEach(k => {
+        const dropZoneEl = zones[k].parentElement;
+        dropZoneEl.classList.toggle("tap-ready", Boolean(state.selectedCardId));
+        if (zoneCounts[k] === 0) {
+          zones[k].innerHTML = `<div class="zone-placeholder">${placeholders[k]}</div>`;
+        }
+      });
+    }
+
+    function renderSortUI() {
+      renderSortCaseBar();
+      const curCase = SORT_CASES[state.sortCaseIdx];
+      const variant = getCurrentSortVariant();
+
+      document.getElementById("sortTitle").textContent = variant.title;
+      document.getElementById("sortQuestion").innerHTML = variant.questionHtml;
+
+      const windBtn = document.getElementById("windSwitchBtn");
+      if (curCase.variants.length > 1) {
+        windBtn.style.display = "inline-flex";
+        windBtn.textContent =
+          state.sortVariantIdx === 0 ? "🌪️ 變因大風吹" : "🌪️ 吹回第一回合";
+      } else {
+        windBtn.style.display = "none";
+      }
+      renderSortBoard();
+    }
+
+    document.querySelectorAll(".drop-zone").forEach(zoneEl => {
+      const target = zoneEl.dataset.zone;
+      zoneEl.addEventListener("click", () => {
+        if (state.selectedCardId) moveCard(state.selectedCardId, target);
+      });
+      zoneEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        zoneEl.classList.add("drag-over");
+      });
+      zoneEl.addEventListener("dragleave", () => zoneEl.classList.remove("drag-over"));
+      zoneEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zoneEl.classList.remove("drag-over");
+        const id = e.dataTransfer.getData("text/plain") || state.selectedCardId;
+        if (id) moveCard(id, target);
+      });
+    });
+
+    const poolBox = document.getElementById("cardPoolBox");
+    poolBox.addEventListener("click", () => {
+      if (state.selectedCardId && state.placements[state.selectedCardId] !== "pool") {
+        moveCard(state.selectedCardId, "pool");
+      }
+    });
+    poolBox.addEventListener("dragover", e => e.preventDefault());
+    poolBox.addEventListener("drop", e => {
+      e.preventDefault();
+      const id = e.dataTransfer.getData("text/plain") || state.selectedCardId;
+      if (id) moveCard(id, "pool");
+    });
+
+    function triggerWindSwitch() {
+      const curCase = SORT_CASES[state.sortCaseIdx];
+      const nextVar = (state.sortVariantIdx + 1) % curCase.variants.length;
+      closeResultModal();
+      sfx.wind();
+      initSortCase(state.sortCaseIdx, nextVar, true);
+      showToast(
+        "sortToast",
+        "wind",
+        `<span>🌪️ <strong>變因大風吹！</strong>假設換掉囉！請把需要交換位置的卡片搬到新格子，再按「🔍 檢查答案」！</span>`
+      );
+    }
+
+    document.getElementById("windSwitchBtn").addEventListener("click", triggerWindSwitch);
+
+    document.getElementById("resetSortBtn").addEventListener("click", () => {
+      sfx.click();
+      initSortCase(state.sortCaseIdx, state.sortVariantIdx, false);
+    });
+
+    document.getElementById("checkSortBtn").addEventListener("click", () => {
+      const curCase = SORT_CASES[state.sortCaseIdx];
+      const variant = getCurrentSortVariant();
+      const unplaced = variant.cards.filter(c => state.placements[c.id] === "pool");
+
+      if (unplaced.length > 0) {
+        sfx.wrong();
+        showToast(
+          "sortToast",
+          "warn",
+          `<span>⚠️ 還有 <strong>${unplaced.length} 張</strong>卡片還沒分類！請全部放進紅、黃、藍三格再檢查。</span>`
+        );
+        return;
+      }
+
+      state.checkedSort = true;
+      renderSortBoard();
+
+      const wrongCards = variant.cards.filter(c => state.placements[c.id] !== c.ans);
+      const ivCount = variant.cards.filter(c => state.placements[c.id] === "iv").length;
+
+      if (wrongCards.length === 0) {
+        sfx.correct();
+        launchConfetti();
+        showToast(
+          "sortToast",
+          "ok",
+          `<span>🎉 全部答對！</span><button class="mini-btn primary" onclick="reopenSortModal()">📖 再次查看解析</button>`
+        );
+        openSortSuccessModal(curCase, variant);
+      } else {
+        sfx.wrong();
+        let msg = `🧐 差一點點！有 <strong>${wrongCards.length} 張</strong>放錯位置（已標示 ❌），點卡片即可換格子！`;
+        if (ivCount > 1) {
+          msg = `🚨 黃色【操縱變因】放了 ${ivCount} 張！一次實驗只能故意改 1 個條件喔（已標示 ❌）。`;
+        } else if (ivCount === 0) {
+          msg = `🚨 黃色【操縱變因】是空的！請找找研究問題裡「唯一要故意改的條件」放進去！`;
+        }
+        showToast("sortToast", "warn", `<span>${msg}</span>`);
+      }
+    });
+
+    function openSortSuccessModal(curCase, variant) {
+      const hasWind = curCase.variants.length > 1 && state.sortVariantIdx === 0;
+      const nextCaseIdx = (state.sortCaseIdx + 1) % SORT_CASES.length;
+      const body = `
+        <p style="margin:0 0 10px;font-weight:700;">${variant.tip}</p>
+        <div class="exp-compare">
+          <div class="exp-pill"><strong>🧪 ${variant.expGroup}</strong></div>
+          <div class="exp-pill"><strong>📋 ${variant.ctrlGroup}</strong></div>
+        </div>
+      `;
+      const footer = `
+        <button class="action-btn btn-reset" onclick="closeResultModal()">回畫面看卡片</button>
+        ${hasWind ? `<button class="action-btn btn-wind" onclick="triggerWindSwitch()">🌪️ 馬上變因大風吹！</button>` : ""}
+        <button class="action-btn btn-primary" onclick="closeResultModal();selectSortCase(${nextCaseIdx});">挑戰下一題 ➡️</button>
+      `;
+      openResultModal("🎉 太神啦！三種變因全部答對！", body, footer);
+    }
+
+    function reopenSortModal() {
+      openSortSuccessModal(SORT_CASES[state.sortCaseIdx], getCurrentSortVariant());
+    }
+
+    /* ============================================================
+       模式二：科學大法官
+       ============================================================ */
+    function renderJudgeCaseBar() {
+      document.getElementById("judgeCaseBar").innerHTML = JUDGE_CASES.map((c, i) => `
+        <button class="case-pill ${i === state.judgeCaseIdx ? "active" : ""}" onclick="selectJudgeCase(${i})">
+          ⚖️ ${c.badge}
+        </button>
+      `).join("");
+    }
+
+    function selectJudgeCase(idx) {
+      state.judgeCaseIdx = idx;
+      state.judgeFlags = new Set();
+      state.judgeChecked = false;
+      hideToast("judgeToast");
+      sfx.click();
+      renderJudgeUI();
+    }
+
+    function toggleJudgeFlag(rowIdx) {
+      if (state.judgeChecked) return;
+      sfx.click();
+      if (state.judgeFlags.has(rowIdx)) state.judgeFlags.delete(rowIdx);
+      else state.judgeFlags.add(rowIdx);
+      hideToast("judgeToast");
+      renderJudgeRows();
+    }
+
+    function renderJudgeRows() {
+      const cur = JUDGE_CASES[state.judgeCaseIdx];
+      document.getElementById("judgeRows").innerHTML = cur.rows.map((r, i) => {
+        const flagged = state.judgeFlags.has(i);
+        let cls = "";
+        let tag = flagged ? "🚨 抗議不公平！" : "⬜ 點選檢舉";
+        let tagColor = flagged ? "#dc2626" : "#64748b";
+
+        if (state.judgeChecked) {
+          if (r.isFlaw && flagged) {
+            cls = "result-hit";
+            tag = "✅ 成功抓出漏洞！";
+            tagColor = "#15803d";
+          } else if (r.isFlaw && !flagged) {
+            cls = "result-missed";
+            tag = "⚠️ 漏抓這個漏洞！";
+            tagColor = "#c2410c";
+          } else if (!r.isFlaw && flagged) {
+            cls = "result-false";
+            tag = "❌ 誤判！這項沒問題";
+            tagColor = "#b91c1c";
+          } else {
+            tag = "👍 這項沒問題";
+            tagColor = "#0f766e";
+          }
+        } else if (flagged) {
+          cls = "flagged";
+        }
+
+        return `
+          <div class="judge-condition-row ${cls}" onclick="toggleJudgeFlag(${i})">
+            <div class="cond-label">
+              <div class="cond-title">${r.label}</div>
+              <div class="cond-tag" style="color:${tagColor};">${tag}</div>
+            </div>
+            <div class="cond-val">${r.a}</div>
+            <div class="cond-val">${r.b}</div>
+            ${state.judgeChecked ? `<div class="judge-note-pill">💬 ${r.note}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderJudgeUI() {
+      renderJudgeCaseBar();
+      const cur = JUDGE_CASES[state.judgeCaseIdx];
+      document.getElementById("judgeCaseTitle").textContent = cur.title;
+      document.getElementById("judgeCasePitch").textContent = cur.pitch;
+      renderJudgeRows();
+    }
+
+    document.getElementById("judgeVerdictBtn").addEventListener("click", () => {
+      const cur = JUDGE_CASES[state.judgeCaseIdx];
+      if (state.judgeFlags.size === 0) {
+        sfx.wrong();
+        showToast("judgeToast", "warn", "<span>⚖️ 請先點擊下方「阿呆博士做得不公平的列」，再按下敲法槌判決！</span>");
+        return;
+      }
+
+      state.judgeChecked = true;
+      sfx.gavel();
+      renderJudgeRows();
+
+      const totalFlaws = cur.rows.filter(r => r.isFlaw).length;
+      const hits = cur.rows.filter((r, i) => r.isFlaw && state.judgeFlags.has(i)).length;
+      const falseAlarms = cur.rows.filter((r, i) => !r.isFlaw && state.judgeFlags.has(i)).length;
+      const perfect = hits === totalFlaws && falseAlarms === 0;
+
+      if (perfect) {
+        setTimeout(() => sfx.correct(), 250);
+        launchConfetti();
+        showToast("judgeToast", "ok", `<span>🎉 完美判決！${totalFlaws} 個漏洞全抓出來了！</span><button class="mini-btn primary" onclick="showJudgeFixModal(true, ${hits}, ${totalFlaws}, ${falseAlarms})">🔨 查看修正方案</button>`);
+      } else {
+        showToast("judgeToast", "warn", `<span>⚖️ 抓對 ${hits} / ${totalFlaws} 個漏洞${falseAlarms > 0 ? `（誤判 ${falseAlarms} 項）` : ""}！下方已標出每列解析。</span><button class="mini-btn primary" onclick="showJudgeFixModal(false, ${hits}, ${totalFlaws}, ${falseAlarms})">🔨 查看修正方案</button>`);
+      }
+      showJudgeFixModal(perfect, hits, totalFlaws, falseAlarms);
+    });
+
+    function showJudgeFixModal(perfect, hits, totalFlaws, falseAlarms) {
+      const cur = JUDGE_CASES[state.judgeCaseIdx];
+      const next = (state.judgeCaseIdx + 1) % JUDGE_CASES.length;
+      const title = perfect
+        ? `🎉 完美判決！${totalFlaws} 個不公平漏洞全抓出！`
+        : `⚖️ 判決結果：抓對 ${hits} / ${totalFlaws} 個漏洞${falseAlarms > 0 ? `（誤判 ${falseAlarms} 項）` : ""}`;
+      const listHtml = cur.rows
+        .filter(r => r.isFlaw)
+        .map(r => `<li style="margin:6px 0;"><strong>${r.label}：</strong>${r.note}</li>`)
+        .join("");
+      const body = `
+        <div style="background:#fef2f2;border:2px solid #fca5a5;border-radius:12px;padding:10px 16px;margin-bottom:12px;">
+          <strong style="color:#991b1b;">🚨 本案真正的不公平漏洞：</strong>
+          <ul style="margin:6px 0 0;padding-left:20px;color:#7f1d1d;">${listHtml}</ul>
+        </div>
+        <p style="margin:0;font-weight:800;color:#14532d;background:#dcfce7;padding:12px 16px;border-radius:12px;">${cur.fixTip}</p>
+      `;
+      const footer = `
+        <button class="action-btn btn-reset" onclick="closeResultModal()">回原表細看每列</button>
+        <button class="action-btn btn-primary" onclick="closeResultModal();selectJudgeCase(${next});">審理下一案 ➡️</button>
+      `;
+      openResultModal(title, body, footer);
+    }
+
+    document.getElementById("judgeResetBtn").addEventListener("click", () => {
+      state.judgeFlags = new Set();
+      state.judgeChecked = false;
+      hideToast("judgeToast");
+      sfx.click();
+      renderJudgeUI();
+    });
+
+    document.getElementById("judgeNextBtn").addEventListener("click", () => {
+      selectJudgeCase((state.judgeCaseIdx + 1) % JUDGE_CASES.length);
+    });
+
+    /* ============================================================
+       模式三：誰是秘密實驗
+       ============================================================ */
+    function renderMysteryBar() {
+      document.getElementById("mysteryCaseBar").innerHTML = MYSTERY_CASES.map((c, i) => `
+        <button class="case-pill ${i === state.mysteryIdx ? "active" : ""}" onclick="selectMystery(${i})">
+          🕵️ ${c.badge}
+        </button>
+      `).join("");
+    }
+
+    function selectMystery(idx) {
+      state.mysteryIdx = idx;
+      state.mysteryOpened = { cv: false, dv: false, iv: false };
+      state.mysteryRevealed = false;
+      sfx.click();
+      renderMysteryUI();
+    }
+
+    function openClue(key) {
+      state.mysteryOpened[key] = true;
+      sfx.place();
+      renderMysteryUI();
+    }
+
+    function renderMysteryUI() {
+      renderMysteryBar();
+      const cur = MYSTERY_CASES[state.mysteryIdx];
+      const defs = [
+        { key: "cv", cls: "clue-cv", title: "提示 1：控制變因", pts: "猜中 +3 分", btn: "🔓 點開控制變因線索" },
+        { key: "dv", cls: "clue-dv", title: "提示 2：應變變因", pts: "猜中 +2 分", btn: "🔓 點開應變變因線索" },
+        { key: "iv", cls: "clue-iv", title: "提示 3：操縱變因", pts: "猜中 +1 分", btn: "🔓 點開操縱變因線索" }
+      ];
+
+      document.getElementById("mysteryGrid").innerHTML = defs.map(d => `
+        <div class="clue-card ${d.cls}">
+          <div class="clue-top">
+            <h3>${d.title}</h3>
+            <span class="clue-pts">${d.pts}</span>
+          </div>
+          <div class="clue-body">
+            ${
+              state.mysteryOpened[d.key]
+                ? `<div class="clue-content">${cur[d.key]}</div>`
+                : `<button class="clue-cover-btn" onclick="openClue('${d.key}')">${d.btn}</button>`
+            }
+          </div>
+        </div>
+      `).join("");
+
+      const ansBox = document.getElementById("mysteryAnswerBox");
+      if (state.mysteryRevealed) {
+        document.getElementById("mysteryAnswerTitle").textContent = cur.answer;
+        document.getElementById("mysteryAnswerDesc").textContent = cur.desc;
+        ansBox.classList.add("show");
+      } else {
+        ansBox.classList.remove("show");
+      }
+    }
+
+    document.getElementById("revealMysteryBtn").addEventListener("click", () => {
+      state.mysteryOpened = { cv: true, dv: true, iv: true };
+      state.mysteryRevealed = true;
+      sfx.correct();
+      launchConfetti();
+      renderMysteryUI();
+    });
+
+    document.getElementById("nextMysteryBtn").addEventListener("click", () => {
+      selectMystery((state.mysteryIdx + 1) % MYSTERY_CASES.length);
+    });
+
+    /* ============================================================
+       頂部按鈕與模式切換
+       ============================================================ */
+    document.querySelectorAll(".mode-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        const mode = btn.dataset.mode;
+        document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".mode-panel").forEach(p => p.classList.toggle("active", p.id === `panel-${mode}`));
+      });
+    });
+
+    document.getElementById("toggleClassroomBarBtn").addEventListener("click", (e) => {
+      sfx.click();
+      const bar = document.getElementById("classroomBar");
+      bar.classList.toggle("hidden");
+      e.currentTarget.classList.toggle("active", !bar.classList.contains("hidden"));
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? "🔊 音效" : "🔇 靜音";
+      if (soundEnabled) sfx.click();
+    });
+
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      sfx.click();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    const cheatModal = document.getElementById("cheatModal");
+    document.getElementById("openCheatBtn").addEventListener("click", () => {
+      sfx.click();
+      cheatModal.classList.add("open");
+    });
+    document.getElementById("closeCheatBtn").addEventListener("click", () => {
+      sfx.click();
+      cheatModal.classList.remove("open");
+    });
+    cheatModal.addEventListener("click", (e) => {
+      if (e.target === cheatModal) cheatModal.classList.remove("open");
+    });
+
+    /* 初始化 */
+    renderScoreboard();
+    updateTimerUI();
+    initSortCase(0, 0, false);
+    renderJudgeUI();
+    renderMysteryUI();
+  </script>
+</body>
+</html>
