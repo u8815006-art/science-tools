@@ -1093,27 +1093,335 @@
       50% { transform: scale(1.08); }
     }
 
-    /* 手機或極窄螢幕退回可捲動，確保不會裁切 */
+    .mobile-group-badge {
+      display: none;
+    }
+
+    /* ================= 手機與直式平板專屬好操作版面 ================= */
     @media (max-width: 900px) {
       html, body {
         height: auto;
-        overflow: auto;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
       }
-      main, .mode-panel, .judge-stage {
+
+      header {
+        flex-wrap: wrap;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+        font-size: 18px;
+        border-radius: 8px;
+      }
+
+      .brand h1 {
+        font-size: 17px;
+      }
+
+      .toolbar {
+        gap: 4px;
+      }
+
+      .tool-btn {
+        font-size: 12.5px;
+        padding: 5px 8px;
+      }
+
+      #fullscreenBtn {
+        display: none;
+      }
+
+      .mode-tabs {
+        order: 3;
+        width: 100%;
+        padding: 3px;
+      }
+
+      .mode-tab {
+        flex: 1;
+        text-align: center;
+        font-size: 13.5px;
+        padding: 7px 4px;
+      }
+
+      .classroom-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 6px 10px;
+        gap: 6px;
+      }
+
+      .timer-box {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      main {
+        padding: 8px 10px 18px;
         overflow: visible;
       }
-      .columns-grid, .mystery-grid, .cheat-grid, .exp-compare {
-        grid-template-columns: 1fr;
+
+      .mode-panel, .judge-stage {
+        overflow: visible;
+        gap: 7px;
       }
-      .drop-zone {
-        min-height: 160px;
+
+      .case-pill {
+        font-size: 13px;
+        padding: 5px 10px;
       }
-      .judge-top-bar, .scenario-banner, .mystery-answer-box {
+
+      .scenario-banner {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
+        padding: 8px 12px;
+        gap: 7px;
+        border-left-width: 5px;
       }
-      .judge-condition-row, .judge-header-row {
-        grid-template-columns: 120px 1fr 1fr;
+
+      .scenario-info h2 {
+        font-size: 16.5px;
+      }
+
+      .scenario-info p {
+        font-size: 14.5px;
+      }
+
+      .banner-actions {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .action-btn {
+        flex: 1;
+        justify-content: center;
+        font-size: 14px;
+        padding: 8px 10px;
+      }
+
+      .inline-toast {
+        font-size: 13.5px;
+        padding: 6px 10px;
+      }
+
+      /* 模式一：手機上讓待選卡 + 三個色塊一次全看得到，單手就能拖！ */
+      .card-pool-box {
+        padding: 7px 10px;
+      }
+
+      .pool-header {
+        font-size: 12.5px;
+        margin-bottom: 5px;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .pool-cards {
+        gap: 6px;
+        min-height: 36px;
+      }
+
+      .var-card,
+      .drop-zone .var-card {
+        font-size: 15.5px;
+        padding: 7px 11px 7px 8px;
+        border-width: 2px;
+        border-radius: 10px;
+        gap: 5px;
+      }
+
+      .columns-grid {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+
+      .drop-zone {
+        min-height: 76px;
+        border-width: 2.5px;
+      }
+
+      .zone-header {
+        padding: 5px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        gap: 8px;
+      }
+
+      .zone-header h3 {
+        font-size: 15.5px;
+      }
+
+      .zone-header small {
+        margin-top: 0;
+        font-size: 11.5px;
+        opacity: 0.95;
+      }
+
+      .zone-body {
+        padding: 7px;
+        gap: 6px;
+        min-height: 44px;
+        overflow-y: visible;
+      }
+
+      .zone-placeholder {
+        font-size: 13.5px;
+        padding: 4px 0;
+        line-height: 1.3;
+      }
+
+      /* 模式二：手機改為上下卡片對照，字完全不被擠壓 */
+      .judge-stage {
+        padding: 10px;
+      }
+
+      .judge-top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .professor-avatar {
+        font-size: 32px;
+      }
+
+      .professor-text h3 {
+        font-size: 16px;
+      }
+
+      .professor-text p {
+        font-size: 14.5px;
+      }
+
+      .judge-header-row {
+        display: none;
+      }
+
+      .judge-row-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .judge-condition-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        padding: 9px 10px;
+      }
+
+      .cond-label {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 5px;
+        border-bottom: 1px dashed #cbd5e1;
+      }
+
+      .cond-title {
+        font-size: 15.5px;
+      }
+
+      .cond-tag {
+        font-size: 12.5px;
+      }
+
+      .cond-val {
+        font-size: 14.5px;
+        padding: 7px 8px;
+        gap: 3px;
+      }
+
+      .mobile-group-badge {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 900;
+        padding: 1px 7px;
+        border-radius: 999px;
+        margin-bottom: 2px;
+      }
+
+      .mobile-group-badge.badge-a {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .mobile-group-badge.badge-b {
+        background: #ccfbf1;
+        color: #0f766e;
+      }
+
+      /* 模式三：手機緊湊三張線索卡 */
+      .mystery-grid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+
+      .clue-top {
+        padding: 8px 12px;
+      }
+
+      .clue-top h3 {
+        font-size: 16px;
+      }
+
+      .clue-pts {
+        font-size: 13px;
+      }
+
+      .clue-body {
+        padding: 10px 12px;
+      }
+
+      .clue-cover-btn {
+        padding: 14px 12px;
+        font-size: 16px;
+        height: auto;
+        max-height: none;
+      }
+
+      .clue-content {
+        font-size: 16.5px;
+      }
+
+      .mystery-answer-box {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      .mystery-answer-box h2 {
+        font-size: 19px;
+      }
+
+      .mystery-answer-box p {
+        font-size: 14.5px;
+      }
+
+      /* 彈窗手機最佳化 */
+      .modal-card {
+        max-height: 88vh;
+        overflow-y: auto;
+        padding: 16px 18px;
+      }
+
+      .modal-header h2 {
+        font-size: 19px;
+      }
+
+      .cheat-grid, .exp-compare {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -2005,6 +2313,12 @@
           drag.ghostEl.style.left = `${ev.clientX - drag.offsetX}px`;
           drag.ghostEl.style.top = `${ev.clientY - drag.offsetY}px`;
 
+          // 手機小螢幕拖曳接近頂部／底部邊緣時溫和自動捲動
+          if (window.innerWidth <= 900) {
+            if (ev.clientY < 55) window.scrollBy(0, -10);
+            else if (ev.clientY > window.innerHeight - 55) window.scrollBy(0, 10);
+          }
+
           const targetEl = findDropTargetAt(ev.clientX, ev.clientY);
           const nextZone = targetEl ? targetEl.dataset.dropTarget : null;
           if (nextZone !== drag.hoverZone) {
@@ -2332,8 +2646,8 @@
               <div class="cond-title">${r.label}</div>
               <div class="cond-tag" style="color:${tagColor};">${tag}</div>
             </div>
-            <div class="cond-val">${r.a}</div>
-            <div class="cond-val">${r.b}</div>
+            <div class="cond-val"><span class="mobile-group-badge badge-a">🔵 實驗組（甲組）</span><span>${r.a}</span></div>
+            <div class="cond-val"><span class="mobile-group-badge badge-b">🟢 對照組（乙組）</span><span>${r.b}</span></div>
             ${state.judgeChecked ? `<div class="judge-note-pill">💬 ${r.note}</div>` : ""}
           </div>
         `;
@@ -2530,7 +2844,11 @@
       if (e.target === cheatModal) cheatModal.classList.remove("open");
     });
 
-    /* 初始化 */
+    /* 初始化（手機螢幕預設收合 6 組計分列，讓遊戲空間最大化，點 🏆 可隨時打開） */
+    if (window.innerWidth <= 900) {
+      document.getElementById("classroomBar").classList.add("hidden");
+      document.getElementById("toggleClassroomBarBtn").classList.remove("active");
+    }
     renderScoreboard();
     updateTimerUI();
     initSortCase(0, 0, false);
