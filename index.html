@@ -367,15 +367,38 @@
         updated: '2026-11-30'
       },
       {
-        title: '仿真互動星座盤（課本面北抬頭版）｜四季星空與北極星',
+        title: '翰林官方互動星座盤｜實體課本原版對盤練習',
         grade: '5',
         gradeLabel: '五年級',
         unit: '神祕的天空・活動 3',
         emoji: '✨',
-        description: '1:1 仿真國小自然課本面北抬頭版實體星座盤！含嫩綠外框、粉紅地平線、高度角網格與彩色外圈日期轉盤，內建課本原圖對照與找北極星實戰！',
-        tags: ['課本面北抬頭版', '高度角網格', '尋找北極星', '隨堂挑戰'],
+        description: '連結翰林出版官方互動星座盤，刻度（每格 2 天／每格 10 分鐘）與實體紙本完全一致，適合上課示範面北抬頭對盤與觀察四季星空！',
+        tags: ['官方原版刻度', '面北抬頭版', '外部網站'],
+        path: 'https://starwheel.hle.com.tw/',
+        external: true,
+        updated: '2026-12-02'
+      },
+      {
+        title: '尋找北極星實戰 & 四季星空隨堂挑戰',
+        grade: '5',
+        gradeLabel: '五年級',
+        unit: '神祕的天空・活動 3',
+        emoji: '🧭',
+        description: '專注練習北斗七星與仙后座「延伸 5 倍找北極星」4 步驟分解、觀察星星逆時針旋轉、隨機角度點擊找星實戰與 6 題必考測驗！',
+        tags: ['北斗七星法', '仙后座法', '找星挑戰', '隨堂測驗'],
         path: './g5-planisphere/index.html',
-        updated: '2026-12-01'
+        updated: '2026-12-02'
+      },
+      {
+        title: '實驗變因大挑戰｜操縱、控制、應變變因互動遊戲',
+        grade: '5',
+        gradeLabel: '五年級',
+        unit: '科學探究・實驗變因',
+        emoji: '🧪',
+        description: '專為電子白板設計的單頁零捲動課堂遊戲！內建「變因大風吹（換假設分類賽）」、「科學大法官（抓不公平漏洞）」與「誰是秘密實驗」，含聽音樂的豬、燃燒與空氣等生活案例與分組計分計時器。',
+        tags: ['變因大風吹', '科學大法官', '秘密實驗猜題', '電子白板單頁'],
+        path: './g5-variables/index.html',
+        updated: '2026-12-21'
       }
     ];
 
@@ -407,6 +430,10 @@
         const card = document.createElement('a');
         card.className = 'card';
         card.href = tool.path;
+        if (tool.external) {
+          card.target = '_blank';
+          card.rel = 'noopener noreferrer';
+        }
 
         const tagsHtml = tool.tags
           .map((t) => `<span class="tag">${t}</span>`)
@@ -427,7 +454,7 @@
           </div>
           <div class="card-footer">
             <span class="date-text">更新：${tool.updated}</span>
-            <span class="open-btn">開啟教具 →</span>
+            <span class="open-btn">${tool.external ? '前往官方版 ↗' : '開啟教具 →'}</span>
           </div>
         `;
 

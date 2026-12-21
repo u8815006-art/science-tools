@@ -14,7 +14,9 @@ science-tools/
 │   └── index.html
 ├── g5-solar-system/    ← 五年級：太陽系八大行星探索儀（活動 2）
 │   └── index.html
-└── g5-planisphere/     ← 五年級：互動模擬星座盤與尋找北極星（活動 3）
+├── g5-planisphere/     ← 五年級：尋找北極星實戰 & 四季星空隨堂挑戰（活動 3，並外連翰林官方星座盤）
+│   └── index.html
+└── g5-variables/       ← 五年級：實驗變因大挑戰（變因大風吹、科學大法官、誰是秘密實驗）
     └── index.html
 ```
 
