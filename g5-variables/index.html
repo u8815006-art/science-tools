@@ -485,10 +485,23 @@
     /* ================= 模式一：變因大風吹 ================= */
     .card-pool-box {
       background: #fff;
-      border: 2px dashed #94a3b8;
+      border: 2.5px dashed #94a3b8;
       border-radius: var(--radius);
       padding: 8px 14px;
       flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .card-pool-box.drag-over {
+      background: #eff6ff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+    }
+
+    .card-pool-box.compact {
+      padding: 6px 14px;
+      border-color: #86efac;
+      background: #f0fdf4;
     }
 
     .pool-header {
@@ -496,46 +509,73 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 6px;
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
       color: #475569;
+    }
+
+    .card-pool-box.compact .pool-header {
+      margin-bottom: 0;
     }
 
     .pool-cards {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      min-height: 40px;
+      gap: 9px;
+      min-height: 46px;
       align-items: center;
+    }
+
+    .card-pool-box.compact .pool-cards {
+      display: none;
     }
 
     .var-card {
       background: #ffffff;
-      border: 2px solid #475569;
+      border: 2.5px solid #334155;
       color: #0f172a;
-      font-size: 16.5px;
+      font-size: clamp(20px, 1.75vw, 26px);
       font-weight: 800;
-      padding: 7px 13px;
-      border-radius: 10px;
+      padding: 8px 16px 8px 11px;
+      border-radius: 12px;
       cursor: grab;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
-      transition: all 0.14s;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      box-shadow: 0 3px 7px rgba(15, 23, 42, 0.12);
+      transition: transform 0.14s, box-shadow 0.14s, border-color 0.14s, opacity 0.14s;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       line-height: 1.25;
+    }
+
+    .drop-zone .var-card {
+      font-size: clamp(19px, 1.55vw, 24px);
+    }
+
+    .var-card .drag-grip {
+      color: #94a3b8;
+      font-size: 0.85em;
+      letter-spacing: -2px;
+      font-weight: 900;
+      flex-shrink: 0;
     }
 
     .var-card:hover {
       transform: translateY(-2px);
       border-color: #2563eb;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.16);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.2);
+    }
+
+    .var-card.dragging-source {
+      opacity: 0.22;
+      transform: scale(0.95);
     }
 
     .var-card.selected {
       background: #dbeafe;
       border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.3);
       transform: scale(1.03);
     }
 
@@ -552,9 +592,23 @@
       animation: shake 0.38s;
     }
 
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      margin: 0;
+      cursor: grabbing;
+      background: #eff6ff;
+      border: 3px solid #2563eb;
+      color: #0f172a;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.28);
+      transform: scale(1.06) rotate(-1deg);
+      transition: none !important;
+    }
+
     .columns-grid {
       display: grid;
-      grid-template-columns: 1fr 1.38fr 1fr;
+      grid-template-columns: 1fr 1.45fr 1fr;
       gap: 12px;
       flex: 1;
       min-height: 0;
@@ -569,12 +623,16 @@
       overflow: hidden;
       box-shadow: var(--shadow);
       cursor: pointer;
-      transition: transform 0.14s, box-shadow 0.14s;
+      transition: transform 0.14s, box-shadow 0.14s, background-color 0.14s;
     }
 
-    .drop-zone.drag-over,
+    .drop-zone.drag-over {
+      transform: scale(1.018);
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.35);
+      filter: brightness(0.98);
+    }
+
     .drop-zone.tap-ready {
-      transform: scale(1.01);
       box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
     }
 
@@ -596,13 +654,13 @@
 
     .zone-header h3 {
       margin: 0;
-      font-size: 19px;
+      font-size: clamp(19px, 1.45vw, 22px);
       letter-spacing: 0.5px;
     }
 
     .zone-header small {
       display: block;
-      font-size: 12.5px;
+      font-size: 13.5px;
       opacity: 0.96;
       margin-top: 2px;
       font-weight: 700;
@@ -616,7 +674,7 @@
       display: flex;
       flex-wrap: wrap;
       align-content: flex-start;
-      gap: 8px;
+      gap: 9px;
     }
 
     .zone-placeholder {
@@ -626,8 +684,8 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      color: rgba(15, 23, 42, 0.42);
-      font-size: 15.5px;
+      color: rgba(15, 23, 42, 0.45);
+      font-size: 18px;
       font-weight: 800;
       line-height: 1.5;
       pointer-events: none;
@@ -1119,16 +1177,16 @@
 
       <div class="inline-toast" id="sortToast"></div>
 
-      <div class="card-pool-box" id="cardPoolBox">
+      <div class="card-pool-box" id="cardPoolBox" data-drop-target="pool">
         <div class="pool-header">
-          <span>📦 待分類條件卡（<strong>拖曳</strong> 或 <strong>先點卡片 → 再點下方色塊</strong> 放入，點已放卡片可移回）</span>
+          <span id="poolHintText">🤚 直接<strong>按住卡片拖進下方色塊</strong>（電子白板觸控／滑鼠皆可，也可先點卡片再點色塊）</span>
           <span id="poolCountText"></span>
         </div>
         <div class="pool-cards" id="cardPool"></div>
       </div>
 
       <div class="columns-grid">
-        <div class="drop-zone zone-iv" data-zone="iv">
+        <div class="drop-zone zone-iv" data-zone="iv" data-drop-target="iv">
           <div class="zone-header">
             <h3>🟡 操縱變因（變更條件）</h3>
             <small>故意改變的條件・一次只能 1 個</small>
@@ -1136,7 +1194,7 @@
           <div class="zone-body" id="zone-iv"></div>
         </div>
 
-        <div class="drop-zone zone-cv" data-zone="cv">
+        <div class="drop-zone zone-cv" data-zone="cv" data-drop-target="cv">
           <div class="zone-header">
             <h3>🟢 控制變因（不變的條件）</h3>
             <small>為了公平都要保持一樣・不只 1 個</small>
@@ -1144,7 +1202,7 @@
           <div class="zone-body" id="zone-cv"></div>
         </div>
 
-        <div class="drop-zone zone-dv" data-zone="dv">
+        <div class="drop-zone zone-dv" data-zone="dv" data-drop-target="dv">
           <div class="zone-header">
             <h3>🔴 應變變因（實驗結果）</h3>
             <small>最後要觀察或測量的結果</small>
@@ -1887,10 +1945,128 @@
       initSortCase(idx, 0, false);
     }
 
+    let activePointerDrag = null;
+
+    function clearDropHighlights() {
+      document.querySelectorAll("[data-drop-target].drag-over").forEach(el => {
+        el.classList.remove("drag-over");
+      });
+    }
+
+    function findDropTargetAt(clientX, clientY) {
+      const elements = document.elementsFromPoint(clientX, clientY);
+      for (const el of elements) {
+        const target = el.closest && el.closest("[data-drop-target]");
+        if (target) return target;
+      }
+      return null;
+    }
+
+    function startCardPointerDrag(e, card, sourceEl) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const rect = sourceEl.getBoundingClientRect();
+      const drag = {
+        cardId: card.id,
+        sourceEl,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        width: rect.width,
+        isDragging: false,
+        ghostEl: null,
+        hoverZone: null
+      };
+      activePointerDrag = drag;
+
+      function onPointerMove(ev) {
+        if (!activePointerDrag || ev.pointerId !== drag.pointerId) return;
+        const dist = Math.hypot(ev.clientX - drag.startX, ev.clientY - drag.startY);
+
+        if (!drag.isDragging && dist > 6) {
+          drag.isDragging = true;
+          state.selectedCardId = null;
+          sourceEl.classList.add("dragging-source");
+
+          const ghost = sourceEl.cloneNode(true);
+          ghost.classList.remove("dragging-source", "selected");
+          ghost.classList.add("drag-ghost");
+          ghost.style.minWidth = `${drag.width}px`;
+          document.body.appendChild(ghost);
+          drag.ghostEl = ghost;
+          sfx.click();
+        }
+
+        if (drag.isDragging && drag.ghostEl) {
+          drag.ghostEl.style.left = `${ev.clientX - drag.offsetX}px`;
+          drag.ghostEl.style.top = `${ev.clientY - drag.offsetY}px`;
+
+          const targetEl = findDropTargetAt(ev.clientX, ev.clientY);
+          const nextZone = targetEl ? targetEl.dataset.dropTarget : null;
+          if (nextZone !== drag.hoverZone) {
+            clearDropHighlights();
+            if (targetEl) targetEl.classList.add("drag-over");
+            drag.hoverZone = nextZone;
+          }
+        }
+      }
+
+      function onTouchMoveGuard(ev) {
+        if (activePointerDrag) ev.preventDefault();
+      }
+
+      function onPointerEnd(ev) {
+        if (!activePointerDrag || ev.pointerId !== drag.pointerId) return;
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerEnd);
+        window.removeEventListener("pointercancel", onPointerEnd);
+        window.removeEventListener("touchmove", onTouchMoveGuard);
+
+        const finished = activePointerDrag;
+        activePointerDrag = null;
+        clearDropHighlights();
+
+        if (finished.ghostEl) finished.ghostEl.remove();
+        sourceEl.classList.remove("dragging-source");
+
+        if (finished.isDragging) {
+          const targetEl = findDropTargetAt(ev.clientX, ev.clientY);
+          const dropZone = targetEl ? targetEl.dataset.dropTarget : finished.hoverZone;
+          if (dropZone && dropZone !== state.placements[card.id]) {
+            moveCard(card.id, dropZone);
+          } else if (dropZone) {
+            sfx.place();
+          }
+        } else {
+          // 短按（未拖曳）：保留點選放置／退回待選區功能
+          const currentZone = state.placements[card.id];
+          if (state.selectedCardId === card.id) {
+            if (currentZone !== "pool") moveCard(card.id, "pool");
+            else {
+              state.selectedCardId = null;
+              renderSortBoard();
+            }
+          } else {
+            sfx.click();
+            state.selectedCardId = card.id;
+            renderSortBoard();
+          }
+        }
+      }
+
+      window.addEventListener("pointermove", onPointerMove, { passive: false });
+      window.addEventListener("touchmove", onTouchMoveGuard, { passive: false });
+      window.addEventListener("pointerup", onPointerEnd);
+      window.addEventListener("pointercancel", onPointerEnd);
+    }
+
     function createCardElement(card) {
       const el = document.createElement("div");
       el.className = "var-card";
-      el.draggable = true;
       el.dataset.id = card.id;
 
       let statusHtml = "";
@@ -1906,28 +2082,10 @@
       }
 
       if (state.selectedCardId === card.id) el.classList.add("selected");
-      el.innerHTML = `<span>${card.text}</span>${statusHtml}`;
+      el.innerHTML = `<span class="drag-grip" aria-hidden="true">⋮⋮</span><span>${card.text}</span>${statusHtml}`;
 
-      el.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const currentZone = state.placements[card.id];
-        if (state.selectedCardId === card.id) {
-          if (currentZone !== "pool") moveCard(card.id, "pool");
-          else {
-            state.selectedCardId = null;
-            renderSortBoard();
-          }
-          return;
-        }
-        sfx.click();
-        state.selectedCardId = card.id;
-        renderSortBoard();
-      });
-
-      el.addEventListener("dragstart", (e) => {
-        e.dataTransfer.setData("text/plain", card.id);
-        state.selectedCardId = card.id;
-      });
+      el.addEventListener("pointerdown", (e) => startCardPointerDrag(e, card, el));
+      el.addEventListener("dragstart", (e) => e.preventDefault());
 
       return el;
     }
@@ -1942,6 +2100,8 @@
     }
 
     function renderSortBoard() {
+      const poolBoxEl = document.getElementById("cardPoolBox");
+      const poolHintEl = document.getElementById("poolHintText");
       const poolEl = document.getElementById("cardPool");
       const zones = {
         iv: document.getElementById("zone-iv"),
@@ -1967,17 +2127,19 @@
         }
       });
 
-      document.getElementById("poolCountText").textContent =
-        poolCount > 0 ? `還有 ${poolCount} 張未分類` : "🎉 全部放好了！請按「檢查答案」";
-
-      if (poolCount === 0) {
-        poolEl.innerHTML = `<span style="color:#16a34a;font-weight:800;font-size:15.5px;">✨ 所有卡片已就位！可點選卡片微調，或按右上角「🔍 檢查答案」。</span>`;
+      poolBoxEl.classList.toggle("compact", poolCount === 0);
+      if (poolCount > 0) {
+        poolHintEl.innerHTML = `🤚 直接<strong>按住卡片拖進下方色塊</strong>（觸控／滑鼠皆可，也可先點卡片再點色塊）`;
+        document.getElementById("poolCountText").textContent = `還有 ${poolCount} 張未分類`;
+      } else {
+        poolHintEl.innerHTML = `✨ <strong style="color:#15803d;">全部卡片都放進去囉！</strong>可直接拖曳卡片到別格調整，或按右上角「🔍 檢查答案」。`;
+        document.getElementById("poolCountText").textContent = "";
       }
 
       const placeholders = {
-        iv: "👉 點這裡放入【操縱變因】<br>（記得只能 1 張！）",
-        cv: "👉 點這裡放入【控制變因】<br>（保持公平一樣的條件）",
-        dv: "👉 點這裡放入【應變變因】<br>（最後觀察測量的結果）"
+        iv: "🤚 把【操縱變因】拖進這裡<br>（記得只能 1 張！）",
+        cv: "🤚 把【控制變因】拖進這裡<br>（保持公平一樣的條件）",
+        dv: "🤚 把【應變變因】拖進這裡<br>（最後觀察測量的結果）"
       };
 
       Object.keys(zones).forEach(k => {
@@ -2013,17 +2175,6 @@
       zoneEl.addEventListener("click", () => {
         if (state.selectedCardId) moveCard(state.selectedCardId, target);
       });
-      zoneEl.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        zoneEl.classList.add("drag-over");
-      });
-      zoneEl.addEventListener("dragleave", () => zoneEl.classList.remove("drag-over"));
-      zoneEl.addEventListener("drop", (e) => {
-        e.preventDefault();
-        zoneEl.classList.remove("drag-over");
-        const id = e.dataTransfer.getData("text/plain") || state.selectedCardId;
-        if (id) moveCard(id, target);
-      });
     });
 
     const poolBox = document.getElementById("cardPoolBox");
@@ -2031,12 +2182,6 @@
       if (state.selectedCardId && state.placements[state.selectedCardId] !== "pool") {
         moveCard(state.selectedCardId, "pool");
       }
-    });
-    poolBox.addEventListener("dragover", e => e.preventDefault());
-    poolBox.addEventListener("drop", e => {
-      e.preventDefault();
-      const id = e.dataTransfer.getData("text/plain") || state.selectedCardId;
-      if (id) moveCard(id, "pool");
     });
 
     function triggerWindSwitch() {
