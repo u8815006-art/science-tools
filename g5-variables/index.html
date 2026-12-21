@@ -746,7 +746,7 @@
 
     .judge-header-row {
       display: grid;
-      grid-template-columns: 200px 1fr 1fr;
+      grid-template-columns: 232px 1fr 1fr;
       gap: 10px;
       padding: 0 12px;
       font-size: 15.5px;
@@ -758,6 +758,11 @@
 
     .judge-header-row div:first-child {
       text-align: left;
+      white-space: nowrap;
+    }
+
+    .judge-mobile-hint {
+      display: none;
     }
 
     .judge-row-grid {
@@ -770,19 +775,24 @@
 
     .judge-condition-row {
       display: grid;
-      grid-template-columns: 200px 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: 232px 1fr 1fr;
+      column-gap: 10px;
+      row-gap: 4px;
       align-items: center;
       background: #f8fafc;
       border: 2.5px solid #cbd5e1;
       border-radius: 12px;
-      padding: 6px 12px;
+      padding: 5px 12px;
       cursor: pointer;
       transition: all 0.14s;
       min-height: 0;
     }
 
-    .judge-condition-row:hover {
+    .judge-condition-row.locked {
+      cursor: default;
+    }
+
+    .judge-condition-row:not(.locked):hover {
       border-color: #6366f1;
       background: #eef2ff;
     }
@@ -830,7 +840,7 @@
       background: #fff;
       border: 1.5px solid #e2e8f0;
       border-radius: 9px;
-      padding: 6px 10px;
+      padding: 4px 10px;
       height: 100%;
       font-size: 17px;
       font-weight: 700;
@@ -844,12 +854,13 @@
 
     .judge-note-pill {
       grid-column: 1 / -1;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       color: #334155;
-      background: rgba(255, 255, 255, 0.78);
-      padding: 3px 10px;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 2px 10px;
       border-radius: 7px;
+      line-height: 1.3;
     }
 
     /* ================= 模式三：誰是秘密實驗（單頁零捲動） ================= */
@@ -891,7 +902,7 @@
 
     .clue-top h3 {
       margin: 0;
-      font-size: 19px;
+      font-size: clamp(18px, 1.3vw, 23px);
     }
 
     .clue-pts {
@@ -920,9 +931,9 @@
       padding: 24px 16px;
       width: 100%;
       height: 100%;
-      max-height: 180px;
+      max-height: 220px;
       font-family: inherit;
-      font-size: 20px;
+      font-size: clamp(19px, 1.45vw, 25px);
       font-weight: 800;
       color: #475569;
       cursor: pointer;
@@ -936,9 +947,9 @@
     }
 
     .clue-content {
-      font-size: 21px;
+      font-size: clamp(21px, 1.75vw, 28px);
       font-weight: 800;
-      line-height: 1.55;
+      line-height: 1.5;
       color: #0f172a;
       animation: fadeUp 0.24s ease;
     }
@@ -1093,22 +1104,136 @@
       50% { transform: scale(1.08); }
     }
 
-    .mobile-group-badge {
+    .mobile-group-badge,
+    .hint-phone,
+    .scoreboard-mobile-hint {
       display: none;
     }
 
-    /* ================= 手機與直式平板專屬好操作版面 ================= */
-    @media (max-width: 900px) {
-      html, body {
-        height: auto;
-        min-height: 100vh;
-        overflow-x: hidden;
-        overflow-y: auto;
+    .scoreboard-wrap {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      position: relative;
+    }
+
+    .cheat-tip-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #334155;
+    }
+
+    /* 手機單手一鍵歸類底部抽屜（桌面／平板預設隱藏） */
+    .quick-classify-bar {
+      display: none;
+    }
+
+    /* ================= 1. 筆電矮螢幕電腦微調（例如 1280×720） ================= */
+    @media (min-width: 1181px) and (max-height: 760px) {
+      main {
+        padding: 6px 14px 8px;
+      }
+
+      .mode-panel {
+        gap: 6px;
+      }
+
+      .scenario-banner {
+        padding: 8px 14px;
+      }
+
+      .card-pool-box {
+        padding: 6px 12px;
+      }
+
+      .pool-header {
+        margin-bottom: 4px;
+      }
+
+      .pool-cards {
+        gap: 7px;
+        min-height: 40px;
+      }
+
+      .var-card {
+        font-size: clamp(18px, 1.46vw, 22px);
+        padding: 6px 12px 6px 9px;
+      }
+
+      .drop-zone .var-card {
+        font-size: clamp(18px, 1.38vw, 21px);
+        padding: 6px 11px 6px 8px;
+      }
+
+      .judge-stage {
+        padding: 8px 14px;
+        gap: 5px;
+      }
+
+      .judge-top-bar {
+        padding: 7px 14px;
+      }
+
+      .professor-avatar {
+        font-size: 34px;
+      }
+
+      .professor-text h3 {
+        font-size: 17px;
+      }
+
+      .professor-text p {
+        font-size: 15.5px;
+      }
+
+      .inline-toast {
+        padding: 5px 12px;
+        font-size: 14px;
+      }
+
+      .judge-row-grid {
+        gap: 6px;
+      }
+
+      .judge-condition-row {
+        padding: 4px 10px;
+        row-gap: 3px;
+      }
+
+      .cond-title {
+        font-size: 16px;
+      }
+
+      .cond-tag {
+        font-size: 12.5px;
+      }
+
+      .cond-val {
+        font-size: 16px;
+        padding: 3px 8px;
+      }
+
+      .judge-note-pill {
+        font-size: 12.5px;
+        padding: 2px 8px;
+      }
+    }
+
+    /* ================= 2. 橫式平板專屬斷點（901px–1180px，如 iPad 1024×768） ================= */
+    @media (min-width: 901px) and (max-width: 1180px) {
+      .hide-compact {
+        display: none;
       }
 
       header {
-        flex-wrap: wrap;
-        padding: 8px 10px;
+        padding: 6px 10px;
+        gap: 6px;
+      }
+
+      .brand {
         gap: 6px;
       }
 
@@ -1120,7 +1245,19 @@
       }
 
       .brand h1 {
-        font-size: 17px;
+        font-size: 16.5px;
+        letter-spacing: 0;
+      }
+
+      .mode-tabs {
+        padding: 3px;
+        gap: 2px;
+      }
+
+      .mode-tab {
+        font-size: 13.5px;
+        padding: 6px 10px;
+        min-height: 34px;
       }
 
       .toolbar {
@@ -1129,7 +1266,655 @@
 
       .tool-btn {
         font-size: 12.5px;
-        padding: 5px 8px;
+        padding: 6px 8px;
+        min-height: 34px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      /* 橫式平板計分列改為雙層緊湊排版：6 組等分零截斷 + 計時器置中 */
+      .classroom-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 5px 10px;
+        gap: 5px;
+      }
+
+      .scoreboard {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+        overflow: visible;
+      }
+
+      .team-card {
+        padding: 3px 6px;
+        gap: 4px;
+        justify-content: space-between;
+      }
+
+      .team-name {
+        font-size: 12.5px;
+      }
+
+      .team-score {
+        font-size: 17px;
+        min-width: 18px;
+      }
+
+      .score-btn {
+        width: 26px;
+        height: 26px;
+        font-size: 14px;
+      }
+
+      .timer-box {
+        justify-content: center;
+        padding: 3px 10px;
+      }
+
+      .timer-display {
+        font-size: 18px;
+        min-width: 52px;
+      }
+
+      .mini-btn {
+        padding: 4px 8px;
+        font-size: 12.5px;
+      }
+
+      main {
+        padding: 6px 10px 8px;
+      }
+
+      .mode-panel {
+        gap: 6px;
+      }
+
+      .case-pill {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+
+      .scenario-banner {
+        padding: 8px 12px;
+        gap: 10px;
+      }
+
+      .scenario-info h2 {
+        font-size: 18px;
+      }
+
+      .scenario-info p {
+        font-size: 15px;
+      }
+
+      .action-btn {
+        font-size: 14px;
+        padding: 8px 12px;
+      }
+
+      .inline-toast {
+        padding: 5px 12px;
+        font-size: 14px;
+      }
+
+      /* 模式一：三欄比例與卡片微調，避免左右欄孤字折行 */
+      .card-pool-box {
+        padding: 6px 12px;
+      }
+
+      .pool-header {
+        font-size: 13px;
+        margin-bottom: 5px;
+      }
+
+      .pool-cards {
+        gap: 7px;
+        min-height: 40px;
+      }
+
+      .var-card {
+        font-size: 16.5px;
+        padding: 6px 11px 6px 8px;
+        border-radius: 10px;
+      }
+
+      .drop-zone .var-card {
+        font-size: 16px;
+        padding: 6px 10px 6px 8px;
+      }
+
+      .columns-grid {
+        grid-template-columns: 1fr 1.28fr 1fr;
+        gap: 9px;
+      }
+
+      .zone-header {
+        padding: 7px 8px;
+      }
+
+      .zone-header h3 {
+        font-size: 16.5px;
+      }
+
+      .zone-header small {
+        font-size: 12px;
+      }
+
+      .zone-body {
+        padding: 8px;
+        gap: 7px;
+      }
+
+      .zone-placeholder {
+        font-size: 15.5px;
+      }
+
+      /* 模式二：單行表頭與寬裕 4 列 */
+      .judge-stage {
+        padding: 8px 12px;
+        gap: 5px;
+      }
+
+      .judge-top-bar {
+        padding: 7px 12px;
+        gap: 10px;
+      }
+
+      .professor-avatar {
+        font-size: 32px;
+      }
+
+      .professor-text h3 {
+        font-size: 16.5px;
+      }
+
+      .professor-text p {
+        font-size: 14.5px;
+      }
+
+      .judge-header-row,
+      .judge-condition-row {
+        grid-template-columns: 205px 1fr 1fr;
+        column-gap: 8px;
+      }
+
+      .judge-header-row {
+        font-size: 14px;
+        padding: 0 10px;
+      }
+
+      .judge-row-grid {
+        gap: 5px;
+      }
+
+      .judge-condition-row {
+        padding: 4px 10px;
+        row-gap: 3px;
+      }
+
+      .cond-title {
+        font-size: 15.5px;
+      }
+
+      .cond-tag {
+        font-size: 12px;
+      }
+
+      .cond-val {
+        font-size: 15px;
+        padding: 3px 8px;
+      }
+
+      .judge-note-pill {
+        font-size: 12.5px;
+        padding: 2px 8px;
+      }
+
+      /* 模式三 */
+      .clue-top h3 {
+        font-size: 17px;
+      }
+
+      .clue-cover-btn {
+        font-size: 17.5px;
+      }
+
+      .clue-content {
+        font-size: 18.5px;
+      }
+
+      .mystery-answer-box {
+        padding: 10px 16px;
+      }
+
+      .mystery-answer-box h2 {
+        font-size: 20px;
+      }
+
+      .mystery-answer-box p {
+        font-size: 15px;
+      }
+    }
+
+    /* ================= 3. 直式平板專屬斷點（641px–900px，如 iPad 768×1024） ================= */
+    @media (min-width: 641px) and (max-width: 900px) {
+      .hide-compact {
+        display: none;
+      }
+
+      html, body {
+        height: auto;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      header {
+        flex-wrap: wrap;
+        padding: 8px 14px;
+        gap: 8px;
+      }
+
+      .brand-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 20px;
+      }
+
+      .brand h1 {
+        font-size: 19px;
+      }
+
+      .toolbar {
+        gap: 6px;
+      }
+
+      .tool-btn {
+        font-size: 13.5px;
+        padding: 7px 11px;
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      #fullscreenBtn {
+        display: none;
+      }
+
+      .mode-tabs {
+        order: 3;
+        width: 100%;
+        padding: 4px;
+      }
+
+      .mode-tab {
+        flex: 1;
+        text-align: center;
+        font-size: 15px;
+        padding: 8px 10px;
+        min-height: 38px;
+      }
+
+      /* 直式平板計分列：3×2 網格免橫滑零裁切 + 放大觸控按鈕 */
+      .classroom-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 8px 14px;
+        gap: 7px;
+      }
+
+      .scoreboard {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        overflow: visible;
+      }
+
+      .team-card {
+        padding: 4px 10px;
+        justify-content: space-between;
+      }
+
+      .team-name {
+        font-size: 14px;
+      }
+
+      .team-score {
+        font-size: 19px;
+      }
+
+      .score-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 15px;
+      }
+
+      .timer-box {
+        justify-content: center;
+        flex-wrap: wrap;
+        padding: 5px 10px;
+        gap: 6px;
+      }
+
+      .mini-btn {
+        min-height: 32px;
+        padding: 4px 10px;
+        font-size: 13px;
+      }
+
+      main {
+        padding: 10px 14px 16px;
+        overflow: visible;
+      }
+
+      .mode-panel, .judge-stage {
+        overflow: visible;
+        gap: 9px;
+      }
+
+      /* 案例膠囊自動換行，杜絕最後一顆被切半 */
+      .case-selector-bar {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        gap: 6px;
+      }
+
+      .case-pill {
+        font-size: 13.5px;
+        padding: 6px 11px;
+        min-height: 34px;
+      }
+
+      .scenario-banner {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 14px;
+        gap: 8px;
+      }
+
+      .scenario-info h2 {
+        font-size: 18.5px;
+      }
+
+      .scenario-info p {
+        font-size: 15.5px;
+      }
+
+      .banner-actions {
+        width: 100%;
+        gap: 8px;
+      }
+
+      .action-btn {
+        flex: 1;
+        justify-content: center;
+        font-size: 15px;
+        padding: 9px 12px;
+        min-height: 40px;
+      }
+
+      /* 模式一：平板專屬「上 2 下 1」黃金比例（操縱＋應變並排，控制寬版在下） */
+      .card-pool-box {
+        padding: 9px 12px;
+      }
+
+      .pool-header {
+        font-size: 13.5px;
+        margin-bottom: 7px;
+      }
+
+      .pool-cards {
+        gap: 8px;
+      }
+
+      .var-card,
+      .drop-zone .var-card {
+        font-size: 17.5px;
+        padding: 8px 13px 8px 10px;
+        border-radius: 11px;
+      }
+
+      .columns-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .zone-iv {
+        order: 1;
+        min-height: 185px;
+      }
+
+      .zone-dv {
+        order: 2;
+        min-height: 185px;
+      }
+
+      .zone-cv {
+        order: 3;
+        grid-column: 1 / -1;
+        min-height: 215px;
+      }
+
+      .zone-header {
+        padding: 8px 10px;
+      }
+
+      .zone-header h3 {
+        font-size: 17.5px;
+      }
+
+      .zone-header small {
+        font-size: 12.5px;
+      }
+
+      .zone-body {
+        padding: 10px;
+        gap: 8px;
+        overflow-y: visible;
+      }
+
+      .zone-placeholder {
+        font-size: 16px;
+        min-height: 95px;
+      }
+
+      /* 模式二：維持三欄對照表，不降級為手機堆疊 */
+      .judge-stage {
+        padding: 12px;
+      }
+
+      .judge-top-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 14px;
+        gap: 8px;
+      }
+
+      .professor-avatar {
+        font-size: 36px;
+      }
+
+      .professor-text h3 {
+        font-size: 17.5px;
+      }
+
+      .professor-text p {
+        font-size: 15.5px;
+      }
+
+      .judge-header-row,
+      .judge-condition-row {
+        grid-template-columns: 192px 1fr 1fr;
+        column-gap: 8px;
+      }
+
+      .judge-header-row {
+        font-size: 14px;
+        padding: 0 10px;
+      }
+
+      .judge-row-grid {
+        grid-template-rows: repeat(4, minmax(92px, auto));
+        gap: 8px;
+      }
+
+      .judge-condition-row {
+        padding: 7px 10px;
+        row-gap: 5px;
+      }
+
+      .cond-title {
+        font-size: 16px;
+      }
+
+      .cond-tag {
+        font-size: 12.5px;
+      }
+
+      .cond-val {
+        font-size: 15.5px;
+        padding: 7px 8px;
+      }
+
+      .judge-note-pill {
+        font-size: 13px;
+        padding: 4px 10px;
+      }
+
+      /* 模式三：維持三欄並排大字線索卡 */
+      .mystery-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        min-height: 360px;
+      }
+
+      .clue-top {
+        flex-direction: column;
+        gap: 4px;
+        text-align: center;
+        padding: 10px 8px;
+      }
+
+      .clue-top h3 {
+        font-size: 16.5px;
+      }
+
+      .clue-pts {
+        font-size: 13px;
+      }
+
+      .clue-body {
+        padding: 12px;
+      }
+
+      .clue-cover-btn {
+        font-size: 17.5px;
+        min-height: 190px;
+      }
+
+      .clue-content {
+        font-size: 19.5px;
+        line-height: 1.5;
+      }
+
+      .mystery-answer-box {
+        padding: 12px 16px;
+      }
+
+      .mystery-answer-box h2 {
+        font-size: 20px;
+      }
+
+      .mystery-answer-box p {
+        font-size: 15.5px;
+      }
+
+      /* 彈窗維持三欄口訣並排與雙欄對照 */
+      .modal-card {
+        max-height: 88vh;
+        overflow-y: auto;
+        padding: 18px 20px;
+      }
+
+      .cheat-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .cheat-box {
+        padding: 12px;
+      }
+
+      .cheat-box h3 {
+        font-size: 18px;
+      }
+
+      .cheat-box p {
+        font-size: 14.5px;
+      }
+
+      .exp-compare {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* ================= 4. 手機專屬單手好操作斷點（<= 640px） ================= */
+    @media (max-width: 640px) {
+      .hide-phone,
+      .hide-compact,
+      .hint-desktop {
+        display: none !important;
+      }
+
+      .hint-phone {
+        display: inline;
+      }
+
+      html, body {
+        height: auto;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      /* 頂部濃縮為 2 行（品牌+工具列同行、模式分頁第 2 行），按鈕高 >= 34px */
+      header {
+        flex-wrap: wrap;
+        padding: 6px 8px;
+        gap: 5px;
+      }
+
+      .brand {
+        gap: 5px;
+      }
+
+      .brand-icon {
+        width: 26px;
+        height: 26px;
+        font-size: 15px;
+        border-radius: 7px;
+      }
+
+      .brand h1 {
+        font-size: 15px;
+        letter-spacing: 0;
+      }
+
+      .toolbar {
+        gap: 4px;
+      }
+
+      .tool-btn {
+        font-size: 12px;
+        padding: 0 7px;
+        height: 34px;
+        min-width: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
 
       #fullscreenBtn {
@@ -1140,101 +1925,160 @@
         order: 3;
         width: 100%;
         padding: 3px;
+        gap: 3px;
       }
 
       .mode-tab {
         flex: 1;
         text-align: center;
-        font-size: 13.5px;
-        padding: 7px 4px;
+        font-size: 13px;
+        padding: 7px 2px;
+        min-height: 36px;
       }
 
+      /* 課堂計分／計時列：放大觸控鈕至 32px + 橫滑提示與右側漸層 */
       .classroom-bar {
         flex-direction: column;
         align-items: stretch;
-        padding: 6px 10px;
+        padding: 6px 8px;
         gap: 6px;
+      }
+
+      .scoreboard-mobile-hint {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 800;
+        color: #64748b;
+      }
+
+      .scoreboard-wrap::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 4px;
+        width: 22px;
+        pointer-events: none;
+        background: linear-gradient(to left, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+      }
+
+      .scoreboard {
+        padding-right: 18px;
+        padding-bottom: 2px;
+      }
+
+      .team-card {
+        padding: 4px 8px;
+        gap: 6px;
+      }
+
+      .score-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+        border-radius: 7px;
       }
 
       .timer-box {
         justify-content: center;
         flex-wrap: wrap;
+        padding: 5px 6px;
+        gap: 5px;
+      }
+
+      .timer-display {
+        font-size: 18px;
+        min-width: 52px;
+      }
+
+      .mini-btn {
+        min-height: 32px;
+        padding: 4px 9px;
+        font-size: 12.5px;
       }
 
       main {
-        padding: 8px 10px 18px;
+        padding: 6px 8px 20px;
         overflow: visible;
+      }
+
+      body.has-quick-bar main {
+        padding-bottom: 126px;
       }
 
       .mode-panel, .judge-stage {
         overflow: visible;
-        gap: 7px;
+        gap: 6px;
       }
 
       .case-pill {
-        font-size: 13px;
+        font-size: 12.5px;
         padding: 5px 10px;
+        min-height: 32px;
       }
 
       .scenario-banner {
         flex-direction: column;
         align-items: stretch;
-        padding: 8px 12px;
-        gap: 7px;
+        padding: 7px 10px;
+        gap: 6px;
         border-left-width: 5px;
       }
 
       .scenario-info h2 {
-        font-size: 16.5px;
+        font-size: 15px;
+        line-height: 1.25;
       }
 
       .scenario-info p {
-        font-size: 14.5px;
+        font-size: 13.5px;
+        line-height: 1.3;
       }
 
       .banner-actions {
         width: 100%;
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 5px;
       }
 
       .action-btn {
         flex: 1;
         justify-content: center;
-        font-size: 14px;
-        padding: 8px 10px;
+        font-size: 13.5px;
+        padding: 7px 8px;
+        min-height: 38px;
       }
 
       .inline-toast {
-        font-size: 13.5px;
+        font-size: 13px;
         padding: 6px 10px;
       }
 
-      /* 模式一：手機上讓待選卡 + 三個色塊一次全看得到，單手就能拖！ */
+      /* 模式一：精簡待選區讓首屏即見放置區 + 標題改直向兩行杜絕折字 */
       .card-pool-box {
-        padding: 7px 10px;
+        padding: 6px 8px;
       }
 
       .pool-header {
-        font-size: 12.5px;
+        font-size: 12px;
         margin-bottom: 5px;
-        flex-wrap: wrap;
-        gap: 4px;
+        gap: 6px;
       }
 
       .pool-cards {
-        gap: 6px;
-        min-height: 36px;
+        gap: 5px;
+        min-height: 32px;
       }
 
       .var-card,
       .drop-zone .var-card {
-        font-size: 15.5px;
-        padding: 7px 11px 7px 8px;
+        font-size: 14px;
+        padding: 6px 10px 6px 7px;
         border-width: 2px;
-        border-radius: 10px;
-        gap: 5px;
+        border-radius: 9px;
+        gap: 4px;
+        line-height: 1.25;
       }
 
       .columns-grid {
@@ -1248,22 +2092,24 @@
       }
 
       .zone-header {
-        padding: 5px 10px;
+        padding: 6px 10px;
         display: flex;
-        align-items: center;
-        justify-content: space-between;
+        flex-direction: column;
+        align-items: flex-start;
         text-align: left;
-        gap: 8px;
+        gap: 1px;
       }
 
       .zone-header h3 {
-        font-size: 15.5px;
+        font-size: 14.5px;
+        line-height: 1.25;
       }
 
       .zone-header small {
         margin-top: 0;
         font-size: 11.5px;
-        opacity: 0.95;
+        line-height: 1.25;
+        opacity: 0.94;
       }
 
       .zone-body {
@@ -1274,49 +2120,136 @@
       }
 
       .zone-placeholder {
-        font-size: 13.5px;
+        font-size: 13px;
         padding: 4px 0;
         line-height: 1.3;
       }
 
-      /* 模式二：手機改為上下卡片對照，字完全不被擠壓 */
+      /* 手機底部固定一鍵快速歸類條 */
+      .quick-classify-bar.open {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 80;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(8px);
+        border-top: 2.5px solid #2563eb;
+        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.22);
+        padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+        animation: fadeUp 0.16s ease;
+      }
+
+      .quick-bar-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .quick-bar-label {
+        font-size: 13.5px;
+        font-weight: 900;
+        color: #1e293b;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .quick-bar-cancel {
+        border: 1px solid #cbd5e1;
+        background: #f1f5f9;
+        color: #475569;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 800;
+        padding: 4px 9px;
+        border-radius: 7px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .quick-bar-btns {
+        display: flex;
+        gap: 6px;
+      }
+
+      .quick-dest-btn {
+        flex: 1;
+        border: 2px solid transparent;
+        border-radius: 10px;
+        min-height: 44px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 900;
+        color: #fff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      }
+
+      .quick-dest-btn.q-iv { background: var(--iv-header); border-color: var(--iv-border); }
+      .quick-dest-btn.q-cv { background: var(--cv-header); border-color: var(--cv-border); }
+      .quick-dest-btn.q-dv { background: var(--dv-header); border-color: var(--dv-border); }
+      .quick-dest-btn.q-pool { background: #475569; border-color: #334155; flex: 0.85; }
+      .quick-dest-btn.is-current { box-shadow: 0 0 0 3px #1e293b; opacity: 0.78; }
+
+      /* 模式二：手機卡片對照 + 補齊「可複選」操作引導 */
       .judge-stage {
-        padding: 10px;
+        padding: 8px;
       }
 
       .judge-top-bar {
         flex-direction: column;
         align-items: stretch;
-        padding: 10px 12px;
-        gap: 8px;
+        padding: 8px 10px;
+        gap: 7px;
       }
 
       .professor-avatar {
-        font-size: 32px;
+        font-size: 30px;
       }
 
       .professor-text h3 {
-        font-size: 16px;
+        font-size: 15.5px;
       }
 
       .professor-text p {
-        font-size: 14.5px;
+        font-size: 13.5px;
       }
 
       .judge-header-row {
         display: none;
       }
 
+      .judge-mobile-hint {
+        display: block;
+        background: #eef2ff;
+        border: 1.5px solid #c7d2fe;
+        color: #3730a3;
+        font-size: 12.5px;
+        font-weight: 800;
+        padding: 5px 10px;
+        border-radius: 9px;
+        text-align: center;
+      }
+
       .judge-row-grid {
         display: flex;
         flex-direction: column;
-        gap: 9px;
+        gap: 8px;
       }
 
       .judge-condition-row {
         grid-template-columns: 1fr 1fr;
-        gap: 7px;
-        padding: 9px 10px;
+        gap: 6px;
+        padding: 8px 9px;
       }
 
       .cond-label {
@@ -1324,31 +2257,32 @@
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
-        padding-bottom: 5px;
+        padding-bottom: 4px;
         border-bottom: 1px dashed #cbd5e1;
       }
 
       .cond-title {
-        font-size: 15.5px;
+        font-size: 15px;
       }
 
       .cond-tag {
-        font-size: 12.5px;
+        font-size: 12px;
       }
 
       .cond-val {
-        font-size: 14.5px;
-        padding: 7px 8px;
+        font-size: 13.5px;
+        padding: 6px 6px;
         gap: 3px;
+        line-height: 1.35;
       }
 
       .mobile-group-badge {
         display: inline-block;
-        font-size: 11.5px;
+        font-size: 11px;
         font-weight: 900;
-        padding: 1px 7px;
+        padding: 1px 6px;
         border-radius: 999px;
-        margin-bottom: 2px;
+        margin-bottom: 1px;
       }
 
       .mobile-group-badge.badge-a {
@@ -1361,67 +2295,145 @@
         color: #0f766e;
       }
 
-      /* 模式三：手機緊湊三張線索卡 */
+      .judge-note-pill {
+        font-size: 12.5px;
+        padding: 4px 8px;
+      }
+
+      /* 模式三：揭曉答案直接浮現在按鈕正下方，免捲動立即看見 */
+      #panel-mystery .case-selector-bar { order: 1; }
+      #panel-mystery .scenario-banner { order: 2; }
+      #panel-mystery .mystery-answer-box { order: 3; }
+      #panel-mystery .mystery-grid { order: 4; }
+
       .mystery-grid {
         grid-template-columns: 1fr;
-        gap: 9px;
+        gap: 8px;
       }
 
       .clue-top {
-        padding: 8px 12px;
+        padding: 7px 11px;
       }
 
       .clue-top h3 {
-        font-size: 16px;
+        font-size: 15.5px;
       }
 
       .clue-pts {
-        font-size: 13px;
+        font-size: 12.5px;
       }
 
       .clue-body {
-        padding: 10px 12px;
+        padding: 9px 11px;
       }
 
       .clue-cover-btn {
-        padding: 14px 12px;
-        font-size: 16px;
+        padding: 13px 10px;
+        font-size: 15.5px;
         height: auto;
         max-height: none;
       }
 
       .clue-content {
-        font-size: 16.5px;
+        font-size: 16px;
       }
 
       .mystery-answer-box {
         flex-direction: column;
         align-items: stretch;
-        padding: 12px 14px;
-        gap: 10px;
+        padding: 10px 12px;
+        gap: 8px;
       }
 
       .mystery-answer-box h2 {
-        font-size: 19px;
+        font-size: 17.5px;
       }
 
       .mystery-answer-box p {
-        font-size: 14.5px;
+        font-size: 13.5px;
       }
 
-      /* 彈窗手機最佳化 */
+      /* 彈窗手機最佳化：口訣小抄單屏完整顯示、過關彈窗標題不孤字 */
+      .modal-backdrop {
+        padding: 10px;
+      }
+
       .modal-card {
-        max-height: 88vh;
+        max-height: 90vh;
         overflow-y: auto;
-        padding: 16px 18px;
+        padding: 13px 14px;
+        border-radius: 16px;
+      }
+
+      .modal-header {
+        margin-bottom: 9px;
       }
 
       .modal-header h2 {
-        font-size: 19px;
+        font-size: 17.5px;
+        line-height: 1.3;
       }
 
-      .cheat-grid, .exp-compare {
+      .close-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+
+      .cheat-grid {
         grid-template-columns: 1fr;
+        gap: 7px;
+        margin-bottom: 8px;
+      }
+
+      .cheat-box {
+        padding: 9px 11px;
+        border-radius: 11px;
+        border-width: 2px;
+      }
+
+      .cheat-box h3 {
+        font-size: 16px;
+        margin-bottom: 3px;
+      }
+
+      .cheat-box p {
+        font-size: 13.5px;
+        margin: 2px 0;
+        line-height: 1.35;
+      }
+
+      .cheat-tip-box {
+        padding: 8px 11px;
+        font-size: 13.5px;
+        line-height: 1.35;
+      }
+
+      .exp-compare {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        margin: 8px 0;
+      }
+
+      .exp-pill {
+        font-size: 14.5px;
+        padding: 8px 11px;
+      }
+
+      #resultModalBody {
+        font-size: 15px !important;
+        line-height: 1.5 !important;
+      }
+
+      .modal-footer {
+        margin-top: 12px;
+        gap: 7px;
+      }
+
+      .modal-footer .action-btn {
+        min-height: 40px;
+        font-size: 14px;
       }
     }
   </style>
@@ -1443,17 +2455,20 @@
     </nav>
 
     <div class="toolbar">
-      <a href="../index.html" class="tool-btn" style="text-decoration:none;">🏠 首頁</a>
-      <button class="tool-btn active" id="toggleClassroomBarBtn">🏆 計分／計時</button>
-      <button class="tool-btn" id="openCheatBtn">📖 口訣小抄</button>
-      <button class="tool-btn" id="soundToggleBtn">🔊 音效</button>
+      <a href="../index.html" class="tool-btn" style="text-decoration:none;" aria-label="回首頁">🏠<span class="hide-phone"> 首頁</span></a>
+      <button class="tool-btn active" id="toggleClassroomBarBtn">🏆 計分<span class="hide-compact">／計時</span></button>
+      <button class="tool-btn" id="openCheatBtn">📖 口訣<span class="hide-compact">小抄</span></button>
+      <button class="tool-btn" id="soundToggleBtn" aria-label="切換音效"><span id="soundIcon">🔊</span><span class="hide-phone" id="soundLabel"> 音效</span></button>
       <button class="tool-btn" id="fullscreenBtn">🖥️ 全螢幕</button>
     </div>
   </header>
 
   <!-- 課堂單行工具列：分組計分板 + 計時器 -->
   <section class="classroom-bar" id="classroomBar">
-    <div class="scoreboard" id="scoreboard"></div>
+    <div class="scoreboard-mobile-hint">🏆 小組計分（← 左右滑動查看第 1～6 組 →）</div>
+    <div class="scoreboard-wrap">
+      <div class="scoreboard" id="scoreboard"></div>
+    </div>
 
     <div class="timer-box">
       <span class="timer-display" id="timerDisplay">00:45</span>
@@ -1518,6 +2533,20 @@
           <div class="zone-body" id="zone-dv"></div>
         </div>
       </div>
+
+      <!-- 手機版單手一鍵快速歸類條（點選卡片時浮現） -->
+      <div class="quick-classify-bar" id="quickClassifyBar" aria-live="polite">
+        <div class="quick-bar-top">
+          <span class="quick-bar-label" id="quickBarCardName"></span>
+          <button class="quick-bar-cancel" id="quickBarCancelBtn" type="button">✕ 取消</button>
+        </div>
+        <div class="quick-bar-btns">
+          <button class="quick-dest-btn q-iv" data-dest="iv" type="button">🟡 操縱</button>
+          <button class="quick-dest-btn q-cv" data-dest="cv" type="button">🟢 控制</button>
+          <button class="quick-dest-btn q-dv" data-dest="dv" type="button">🔴 應變</button>
+          <button class="quick-dest-btn q-pool" id="quickDestPoolBtn" data-dest="pool" type="button">↩️ 退回</button>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== 模式二：科學大法官 ==================== -->
@@ -1542,8 +2571,10 @@
 
         <div class="inline-toast" id="judgeToast"></div>
 
+        <div class="judge-mobile-hint">👆 點選不公平漏洞（可複選），選好後按「🔨 敲法槌判決」</div>
+
         <div class="judge-header-row">
-          <div>👆 點選「不公平漏洞」（可複選）</div>
+          <div>👆 點選不公平漏洞（可複選）</div>
           <div style="color:#1d4ed8;">🔵 實驗組（甲組）</div>
           <div style="color:#0f766e;">🟢 對照組（乙組）</div>
         </div>
@@ -1606,7 +2637,7 @@
           <p><strong>鐵則：</strong>要能清楚觀察或用工具測量！</p>
         </div>
       </div>
-      <div style="background:#f8fafc;border-radius:12px;padding:12px 16px;font-size:16px;line-height:1.5;color:#334155;">
+      <div class="cheat-tip-box">
         <strong>💡 實驗組 vs. 對照組：</strong>與我們「假設」相符合、有施加改變的那一組叫<strong>實驗組</strong>；用來當作比較標準的那一組叫<strong>對照組</strong>。
       </div>
     </div>
@@ -2276,28 +3307,66 @@
       e.stopPropagation();
 
       const rect = sourceEl.getBoundingClientRect();
+      const dragThreshold = e.pointerType === "touch" ? 10 : 6;
       const drag = {
         cardId: card.id,
         sourceEl,
         pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
+        lastClientX: e.clientX,
+        lastClientY: e.clientY,
         offsetX: e.clientX - rect.left,
         offsetY: e.clientY - rect.top,
         width: rect.width,
         isDragging: false,
         ghostEl: null,
-        hoverZone: null
+        hoverZone: null,
+        scrollRafId: null
       };
       activePointerDrag = drag;
 
+      function updateHoverAt(clientX, clientY) {
+        const targetEl = findDropTargetAt(clientX, clientY);
+        const nextZone = targetEl ? targetEl.dataset.dropTarget : null;
+        if (nextZone !== drag.hoverZone) {
+          clearDropHighlights();
+          if (targetEl) targetEl.classList.add("drag-over");
+          drag.hoverZone = nextZone;
+        }
+      }
+
+      function runEdgeAutoScroll() {
+        if (!activePointerDrag || activePointerDrag !== drag || !drag.isDragging) {
+          drag.scrollRafId = null;
+          return;
+        }
+        if (document.documentElement.scrollHeight > window.innerHeight + 4) {
+          const edgeZone = 85;
+          let dy = 0;
+          if (drag.lastClientY < edgeZone) {
+            dy = -Math.max(4, Math.round(((edgeZone - drag.lastClientY) / edgeZone) * 14));
+          } else if (drag.lastClientY > window.innerHeight - edgeZone) {
+            dy = Math.max(4, Math.round(((drag.lastClientY - (window.innerHeight - edgeZone)) / edgeZone) * 14));
+          }
+          if (dy !== 0) {
+            window.scrollBy(0, dy);
+            updateHoverAt(drag.lastClientX, drag.lastClientY);
+          }
+        }
+        drag.scrollRafId = requestAnimationFrame(runEdgeAutoScroll);
+      }
+
       function onPointerMove(ev) {
         if (!activePointerDrag || ev.pointerId !== drag.pointerId) return;
+        drag.lastClientX = ev.clientX;
+        drag.lastClientY = ev.clientY;
         const dist = Math.hypot(ev.clientX - drag.startX, ev.clientY - drag.startY);
 
-        if (!drag.isDragging && dist > 6) {
+        if (!drag.isDragging && dist > dragThreshold) {
           drag.isDragging = true;
           state.selectedCardId = null;
+          updateQuickClassifyBar();
           sourceEl.classList.add("dragging-source");
 
           const ghost = sourceEl.cloneNode(true);
@@ -2307,25 +3376,13 @@
           document.body.appendChild(ghost);
           drag.ghostEl = ghost;
           sfx.click();
+          if (!drag.scrollRafId) drag.scrollRafId = requestAnimationFrame(runEdgeAutoScroll);
         }
 
         if (drag.isDragging && drag.ghostEl) {
           drag.ghostEl.style.left = `${ev.clientX - drag.offsetX}px`;
           drag.ghostEl.style.top = `${ev.clientY - drag.offsetY}px`;
-
-          // 手機小螢幕拖曳接近頂部／底部邊緣時溫和自動捲動
-          if (window.innerWidth <= 900) {
-            if (ev.clientY < 55) window.scrollBy(0, -10);
-            else if (ev.clientY > window.innerHeight - 55) window.scrollBy(0, 10);
-          }
-
-          const targetEl = findDropTargetAt(ev.clientX, ev.clientY);
-          const nextZone = targetEl ? targetEl.dataset.dropTarget : null;
-          if (nextZone !== drag.hoverZone) {
-            clearDropHighlights();
-            if (targetEl) targetEl.classList.add("drag-over");
-            drag.hoverZone = nextZone;
-          }
+          updateHoverAt(ev.clientX, ev.clientY);
         }
       }
 
@@ -2342,6 +3399,7 @@
 
         const finished = activePointerDrag;
         activePointerDrag = null;
+        if (finished.scrollRafId) cancelAnimationFrame(finished.scrollRafId);
         clearDropHighlights();
 
         if (finished.ghostEl) finished.ghostEl.remove();
@@ -2443,10 +3501,10 @@
 
       poolBoxEl.classList.toggle("compact", poolCount === 0);
       if (poolCount > 0) {
-        poolHintEl.innerHTML = `🤚 直接<strong>按住卡片拖進下方色塊</strong>（觸控／滑鼠皆可，也可先點卡片再點色塊）`;
-        document.getElementById("poolCountText").textContent = `還有 ${poolCount} 張未分類`;
+        poolHintEl.innerHTML = `<span class="hint-desktop">🤚 直接<strong>按住卡片拖進下方色塊</strong>（觸控／滑鼠皆可，也可先點卡片再點色塊）</span><span class="hint-phone">👆 <strong>點卡片一鍵歸類</strong>，或按住拖進下方色塊</span>`;
+        document.getElementById("poolCountText").textContent = `剩 ${poolCount} 張`;
       } else {
-        poolHintEl.innerHTML = `✨ <strong style="color:#15803d;">全部卡片都放進去囉！</strong>可直接拖曳卡片到別格調整，或按右上角「🔍 檢查答案」。`;
+        poolHintEl.innerHTML = `✨ <strong style="color:#15803d;">全部卡片都放進去囉！</strong>可拖曳或點選卡片調整，再按上方「🔍 檢查答案」。`;
         document.getElementById("poolCountText").textContent = "";
       }
 
@@ -2463,7 +3521,52 @@
           zones[k].innerHTML = `<div class="zone-placeholder">${placeholders[k]}</div>`;
         }
       });
+
+      updateQuickClassifyBar();
     }
+
+    function updateQuickClassifyBar() {
+      const bar = document.getElementById("quickClassifyBar");
+      const nameEl = document.getElementById("quickBarCardName");
+      const poolBtn = document.getElementById("quickDestPoolBtn");
+      const isSortActive = document.getElementById("panel-sort").classList.contains("active");
+
+      if (!state.selectedCardId || !isSortActive) {
+        bar.classList.remove("open");
+        document.body.classList.remove("has-quick-bar");
+        return;
+      }
+
+      const variant = getCurrentSortVariant();
+      const card = variant.cards.find(c => c.id === state.selectedCardId);
+      if (!card) {
+        bar.classList.remove("open");
+        document.body.classList.remove("has-quick-bar");
+        return;
+      }
+
+      const currentZone = state.placements[card.id] || "pool";
+      nameEl.textContent = `放入哪一格？ ${card.text}`;
+      poolBtn.style.display = currentZone === "pool" ? "none" : "inline-flex";
+      bar.querySelectorAll(".quick-dest-btn").forEach(btn => {
+        btn.classList.toggle("is-current", btn.dataset.dest === currentZone);
+      });
+      bar.classList.add("open");
+      document.body.classList.add("has-quick-bar");
+    }
+
+    document.getElementById("quickBarCancelBtn").addEventListener("click", () => {
+      sfx.click();
+      state.selectedCardId = null;
+      renderSortBoard();
+    });
+
+    document.querySelectorAll("#quickClassifyBar .quick-dest-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!state.selectedCardId) return;
+        moveCard(state.selectedCardId, btn.dataset.dest);
+      });
+    });
 
     function renderSortUI() {
       renderSortCaseBar();
@@ -2528,7 +3631,7 @@
         showToast(
           "sortToast",
           "warn",
-          `<span>⚠️ 還有 <strong>${unplaced.length} 張</strong>卡片還沒分類！請全部放進紅、黃、藍三格再檢查。</span>`
+          `<span>⚠️ 還有 <strong>${unplaced.length} 張</strong>卡片還沒分類！請全部放進黃、綠、紅三格再檢查。</span>`
         );
         return;
       }
@@ -2641,7 +3744,7 @@
         }
 
         return `
-          <div class="judge-condition-row ${cls}" onclick="toggleJudgeFlag(${i})">
+          <div class="judge-condition-row ${cls} ${state.judgeChecked ? "locked" : ""}" onclick="toggleJudgeFlag(${i})">
             <div class="cond-label">
               <div class="cond-title">${r.label}</div>
               <div class="cond-tag" style="color:${tagColor};">${tag}</div>
@@ -2791,6 +3894,12 @@
       sfx.correct();
       launchConfetti();
       renderMysteryUI();
+      if (window.innerWidth <= 900) {
+        requestAnimationFrame(() => {
+          const ansBox = document.getElementById("mysteryAnswerBox");
+          if (ansBox) ansBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
     });
 
     document.getElementById("nextMysteryBtn").addEventListener("click", () => {
@@ -2804,8 +3913,10 @@
       btn.addEventListener("click", () => {
         sfx.click();
         const mode = btn.dataset.mode;
+        state.selectedCardId = null;
         document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b === btn));
         document.querySelectorAll(".mode-panel").forEach(p => p.classList.toggle("active", p.id === `panel-${mode}`));
+        updateQuickClassifyBar();
       });
     });
 
@@ -2816,9 +3927,10 @@
       e.currentTarget.classList.toggle("active", !bar.classList.contains("hidden"));
     });
 
-    document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
       soundEnabled = !soundEnabled;
-      e.currentTarget.textContent = soundEnabled ? "🔊 音效" : "🔇 靜音";
+      document.getElementById("soundIcon").textContent = soundEnabled ? "🔊" : "🔇";
+      document.getElementById("soundLabel").textContent = soundEnabled ? " 音效" : " 靜音";
       if (soundEnabled) sfx.click();
     });
 
